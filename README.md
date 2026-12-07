@@ -97,14 +97,20 @@ app/src/main/java/com/iamxz/simplessh/
 - **CI**（`.github/workflows/ci.yml`）：推送或提交 Pull Request 到 `main` 时，自动运行单元测试、Lint 和 Debug 构建，并上传 APK 产物。
 - **Release**（`.github/workflows/release.yml`）：推送 `v*` 标签时自动构建 APK，并创建 GitHub Release（发布页）。未配置签名时发布会回退为 Debug 签名 APK，同样可以直接安装。
 
-发布新版本：
+发布新版本（先按语义化版本修改 `app/build.gradle.kts` 里的 `versionCode` 与 `versionName` 默认值）：
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-发布页会自动生成更新说明，并附带 `SimpleSSH-v1.0.0.apk`。也可以在 Actions 页面手动触发 Release 工作流并填写标签名。
+发布页会自动生成更新说明，并附带与标签同名的 APK（如 `SimpleSSH-v1.0.1.apk`）。也可以在 Actions 页面手动触发 Release 工作流并填写标签名。
+
+如需替换某个有问题的发布：先在仓库 Releases 页面删除对应的 Release，再删除标签并重新打标签，工作流会重新构建并创建发布页。
+
+```bash
+git push --delete origin v1.0.1   # 只删标签；Release 需在网页上删除
+```
 
 如需发布正式签名的 APK，在仓库 `Settings → Secrets and variables → Actions` 中添加以下 Secret：
 
@@ -114,6 +120,20 @@ git push origin v1.0.0
 | `ANDROID_KEYSTORE_PASSWORD` | 密钥库密码 |
 | `ANDROID_KEY_ALIAS` | 密钥别名 |
 | `ANDROID_KEY_PASSWORD` | 密钥密码 |
+
+## 更新日志
+
+### v1.0.1
+
+- **终端层改用 ConnectBot termlib**（`org.connectbot:termlib`，libvterm + Compose）：支持 256 色 / 真彩、宽字符与中日韩文字、备用屏幕（vim / htop 等）、选区与长按复制、双指缩放；替换原先自研的 VT 解析与渲染实现。
+- **会话脱离界面存活**：在终端界面按返回只会退出界面，SSH 会话继续在后台运行；主机列表显示「进行中」，点击即可回到原终端并保留输出。
+- **修复**：软键盘弹出 / 收起、旋转与分屏后，终端按新尺寸重排并将新网格同步给远端 PTY（`window-change`）；全屏程序中的点击可按鼠标上报转发。
+- **移除**：内置「本机终端」（在应用内运行 `/system/bin/sh`）。
+- **构建升级**：Gradle 9.9.3、AGP 9.1、Kotlin 2.4、`compileSdk 37`（minor 1）。
+
+### v1.0.0
+
+- 首个公开版本：主机管理、密码与私钥认证、加密存储、主机密钥校验、交互式终端与快捷按键、多语言界面与开源软件声明。
 
 ## 许可证
 
