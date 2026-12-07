@@ -2,11 +2,14 @@ package com.sshterm
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.widget.PopupMenu
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sshterm.data.Host
 import com.sshterm.data.HostStore
@@ -14,6 +17,7 @@ import com.sshterm.databinding.ActivityMainBinding
 import com.sshterm.terminal.TerminalActivity
 import com.sshterm.ui.HostAdapter
 import com.sshterm.ui.HostEditActivity
+import com.sshterm.ui.SettingsActivity
 import com.sshterm.util.applySystemBarAndImeInsets
 
 class MainActivity : AppCompatActivity() {
@@ -44,6 +48,30 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         reloadHosts()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.main_menu, menu)
+        val icon = menu.findItem(R.id.action_settings)?.icon
+        if (icon != null) {
+            icon.setTint(
+                MaterialColors.getColor(
+                    binding.toolbar,
+                    com.google.android.material.R.attr.colorOnSurface
+                )
+            )
+        }
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_settings -> {
+                startActivity(Intent(this, SettingsActivity::class.java))
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     private fun reloadHosts() {

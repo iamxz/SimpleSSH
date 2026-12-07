@@ -9,6 +9,19 @@ import java.io.OutputStream
 import java.util.concurrent.Executors
 
 /**
+ * Localized text used by [LocalShellSession]. Injected so the session stays
+ * free of Android dependencies and can be exercised by JVM tests.
+ */
+class LocalShellMessages(
+    val banner: String,
+    val help: String,
+    val commandFailed: (String?) -> String,
+    val notADirectory: (String) -> String,
+    val processNotAcceptingInput: String,
+    val stdinClosed: String
+)
+
+/**
  * A small interactive shell that runs commands with the Android system shell
  * (`/system/bin/sh`) under the app's own UID.
  *
@@ -20,6 +33,7 @@ import java.util.concurrent.Executors
 class LocalShellSession(
     private val homeDir: File,
     private val tempDir: File,
+    private val messages: LocalShellMessages,
     private val shellPath: String = defaultShell(),
     private val emit: (ByteArray) -> Unit,
     private val onExit: () -> Unit = {}
@@ -62,8 +76,7 @@ class LocalShellSession(
         home.mkdirs()
         tempDir.mkdirs()
         loadHistory()
-        emitText("本机 Shell · 以应用身份运行（无 root 权限）\r\n")
-        emitText("输入 help 查看内置命令，exit 退出。\r\n")
+        emitBlock(messages.banner)
         printPrompt()
     }
 
@@ -333,7 +346,7 @@ class LocalShellSession(
         val started = try {
             builder.start()
         } catch (t: Throwable) {
-            emitText("无法执行命令: ${t.message}\r\n")
+            emitText(messages.commandFailed(t.message) + "\r\n")
             printPrompt()
             return
         }
@@ -377,14 +390,14 @@ class LocalShellSession(
     private fun writeToRunningProcess(text: String) {
         val stdin = processStdin
         if (stdin == null) {
-            emitText("[进程不接受输入]\r\n")
+            emitText(messages.processNotAcceptingInput + "\r\n")
             return
         }
         try {
             stdin.write(text.toByteArray(Charsets.UTF_8))
             stdin.flush()
         } catch (e: IOException) {
-            emitText("[标准输入已关闭]\r\n")
+            emitText(messages.stdinClosed + "\r\n")
         }
     }
 
@@ -394,7 +407,7 @@ class LocalShellSession(
         val args = trimmed.substringAfter(' ', "").trim()
         when (command) {
             "help" -> {
-                emitText(HELP_TEXT.replace("\r\n", "\n").replace("\n", "\r\n"))
+                emitBlock(messages.help)
                 printPrompt()
                 return true
             }
@@ -457,7 +470,7 @@ class LocalShellSession(
     }
 
     private fun failedCd(args: String) {
-        emitText("cd: ${args.ifEmpty { "~" }}: 不是目录\r\n")
+        emitText(messages.notADirectory(args.ifEmpty { "~" }) + "\r\n")
         printPrompt()
     }
 
@@ -568,6 +581,11 @@ class LocalShellSession(
 
     private fun emitText(text: String) = emit(text.toByteArray(Charsets.UTF_8))
 
+    /** Emits a multi-line block with CRLF line endings and a trailing newline. */
+    private fun emitBlock(text: String) {
+        emitText(text.trimEnd('\n').replace("\n", "\r\n") + "\r\n")
+    }
+
     /**
      * Converts bare LF bytes into CRLF because the terminal emulator needs an
      * explicit carriage return. UTF-8 multi-byte sequences are untouched.
@@ -625,23 +643,6 @@ class LocalShellSession(
         private const val ANDROID_PATH =
             "/product/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin:" +
                 "/system_ext/bin:/system/bin:/system/xbin:/odm/bin:/vendor/bin"
-
-        private const val HELP_TEXT = """
-内置命令：
-  help            显示本帮助
-  cd [目录]       切换目录（支持 ~ 和 -）
-  pwd             显示当前目录
-  clear           清屏
-  history         显示历史命令
-  export K=V      设置环境变量（export 单独使用可查看）
-  unset K         删除环境变量
-  exit / logout   退出本机终端
-
-其他命令交给 Android 自带的 /system/bin/sh 执行（toybox），例如：
-  ls -l、cat 文件、echo、ps、top、id、uname、getprop、df、du、date…
-
-说明：命令以应用身份运行，无 root 权限，只能访问应用可访问的目录。
-""" + "\r\n"
 
         fun defaultShell(): String {
             val candidates = listOf("/system/bin/sh", "/bin/sh", "/usr/bin/sh")

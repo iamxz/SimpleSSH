@@ -1,7 +1,10 @@
 package com.sshterm.ui
 
 import android.content.Context
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.view.View
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -10,6 +13,7 @@ import com.sshterm.MainActivity
 import com.sshterm.R
 import com.sshterm.data.HostStore
 import com.sshterm.databinding.ActivityTerminalBinding
+import com.sshterm.util.AppLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -19,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
@@ -81,5 +86,74 @@ class UiSmokeTest {
         assertNotNull(binding.terminalView)
         assertNotNull(binding.overlay)
         assertNotNull(binding.keyCtrl)
+    }
+
+    @Test
+    fun stringsDefaultToEnglishOutsideChineseLocales() {
+        val resources = localizedResources(Locale.JAPAN)
+        assertEquals("SimpleSSH", resources.getString(R.string.app_name))
+        assertEquals("Local Terminal", resources.getString(R.string.local_terminal))
+    }
+
+    @Test
+    fun stringsUseChineseForChineseLocales() {
+        val resources = localizedResources(Locale.SIMPLIFIED_CHINESE)
+        assertEquals("SimpleSSH", resources.getString(R.string.app_name))
+        assertEquals("本机终端", resources.getString(R.string.local_terminal))
+    }
+
+    @Test
+    fun settingsScreenOpensLicenses() {
+        val settings = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
+
+        assertEquals(
+            settings.getString(R.string.language_system),
+            settings.findViewById<TextView>(R.id.languageValue).text.toString()
+        )
+        settings.findViewById<View>(R.id.licensesRow).performClick()
+
+        val started = shadowOf(settings).peekNextStartedActivity()
+        assertNotNull(started)
+        assertEquals(LicensesActivity::class.java.name, started.component?.className)
+    }
+
+    @Test
+    fun licensesScreenRendersThirdPartyNotices() {
+        val licenses = Robolectric.buildActivity(LicensesActivity::class.java).setup().get()
+        val text = licenses.findViewById<TextView>(R.id.licenseText).text.toString()
+
+        assertTrue(text.contains("Apache License"))
+        assertTrue(text.contains("JSch"))
+        assertTrue(text.contains("Classpath"))
+    }
+
+    @Test
+    fun languageTagsNormalizeToSupportedOptions() {
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.normalize(""))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.normalize("en-GB"))
+        assertEquals(AppLanguage.CHINESE, AppLanguage.normalize("zh-Hans-CN"))
+    }
+
+    @Test
+    @Config(sdk = [32])
+    fun languageSelectionAppliesToActivities() {
+        try {
+            AppLanguage.apply(AppLanguage.CHINESE)
+            val chinese = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
+            assertEquals("设置", chinese.getString(R.string.settings_title))
+            assertEquals("简体中文", chinese.findViewById<TextView>(R.id.languageValue).text.toString())
+
+            AppLanguage.apply(AppLanguage.ENGLISH)
+            val english = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
+            assertEquals("Settings", english.getString(R.string.settings_title))
+            assertEquals("English", english.findViewById<TextView>(R.id.languageValue).text.toString())
+        } finally {
+            AppLanguage.apply(AppLanguage.SYSTEM)
+        }
+    }
+
+    private fun localizedResources(locale: Locale): Resources {
+        val configuration = Configuration(context.resources.configuration).apply { setLocale(locale) }
+        return context.createConfigurationContext(configuration).resources
     }
 }

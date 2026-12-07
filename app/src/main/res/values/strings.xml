@@ -1,70 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SSH 终端</string>
+    <string name="app_name">SimpleSSH</string>
 
-    <string name="hosts_title">SSH 主机</string>
-    <string name="local_terminal">本机终端</string>
-    <string name="local_terminal_subtitle">本地 Shell</string>
-    <string name="local_terminal_details">本地 Shell · 无需服务器</string>
-    <string name="add_host">添加主机</string>
-    <string name="edit_host">编辑主机</string>
-    <string name="more_options">更多选项</string>
+    <string name="hosts_title">SSH Hosts</string>
+    <string name="local_terminal">Local Terminal</string>
+    <string name="local_terminal_subtitle">Local Shell</string>
+    <string name="local_terminal_details">Local Shell · No server needed</string>
+    <string name="add_host">Add host</string>
+    <string name="edit_host">Edit host</string>
+    <string name="more_options">More options</string>
 
-    <string name="host_label">名称</string>
-    <string name="host_address">主机地址</string>
-    <string name="host_address_hint">IP 或域名，例如 192.168.1.10</string>
-    <string name="port">端口</string>
-    <string name="username">用户名</string>
-    <string name="auth_type">认证方式</string>
-    <string name="auth_password">密码</string>
-    <string name="auth_key">私钥</string>
-    <string name="password">密码</string>
-    <string name="private_key">私钥内容</string>
-    <string name="private_key_hint">以 -----BEGIN OPENSSH PRIVATE KEY----- 开头</string>
-    <string name="private_key_support">支持 OpenSSH / PEM 格式，凭据仅保存在本机加密存储中。</string>
-    <string name="import_key">从文件导入</string>
-    <string name="passphrase">私钥口令（可选）</string>
-    <string name="save">保存</string>
-    <string name="saved">已保存</string>
-    <string name="key_read_failed">无法读取该文件</string>
-    <string name="key_too_large">私钥文件过大</string>
+    <string name="host_label">Name</string>
+    <string name="host_address">Host address</string>
+    <string name="host_address_hint">IP or domain, e.g. 192.168.1.10</string>
+    <string name="port">Port</string>
+    <string name="username">Username</string>
+    <string name="auth_type">Authentication</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_key">Private key</string>
+    <string name="password">Password</string>
+    <string name="private_key">Private key</string>
+    <string name="private_key_hint">Starts with -----BEGIN OPENSSH PRIVATE KEY-----</string>
+    <string name="private_key_support">Supports OpenSSH / PEM formats. Credentials are only stored in this device\'s encrypted storage.</string>
+    <string name="import_key">Import from file</string>
+    <string name="passphrase">Key passphrase (optional)</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="key_read_failed">Unable to read that file</string>
+    <string name="key_too_large">Private key file is too large</string>
 
-    <string name="host_required">请填写主机地址</string>
-    <string name="username_required">请填写用户名</string>
-    <string name="invalid_port">端口必须为 1 到 65535</string>
-    <string name="password_required">请填写密码</string>
-    <string name="key_required">请填写或导入私钥</string>
+    <string name="host_required">Host address is required</string>
+    <string name="username_required">Username is required</string>
+    <string name="invalid_port">Port must be between 1 and 65535</string>
+    <string name="password_required">Password is required</string>
+    <string name="key_required">Enter or import a private key</string>
 
-    <string name="connect">连接</string>
-    <string name="edit">编辑</string>
-    <string name="delete">删除</string>
-    <string name="delete_host_title">删除主机</string>
-    <string name="delete_host_message">确定删除“%1$s”吗？</string>
-    <string name="cancel">取消</string>
-    <string name="exit">退出</string>
+    <string name="connect">Connect</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="delete_host_title">Delete host</string>
+    <string name="delete_host_message">Delete “%1$s”?</string>
+    <string name="cancel">Cancel</string>
+    <string name="exit">Exit</string>
 
-    <string name="status_connecting">正在连接 %1$s…</string>
-    <string name="status_opening_shell">正在打开终端…</string>
-    <string name="connection_failed">连接失败</string>
-    <string name="disconnected">连接已断开</string>
-    <string name="retry">重试</string>
-    <string name="disconnect">断开连接</string>
-    <string name="reconnect">重新连接</string>
-    <string name="copy_all">复制全部</string>
-    <string name="paste">粘贴</string>
-    <string name="clear_screen">清屏</string>
-    <string name="font_increase">增大字号</string>
-    <string name="font_decrease">减小字号</string>
-    <string name="copied">已复制到剪贴板</string>
-    <string name="nothing_to_copy">没有可复制的内容</string>
-    <string name="exit_confirm_title">断开连接？</string>
-    <string name="exit_confirm_message">当前 SSH 会话将会断开。</string>
+    <string name="status_connecting">Connecting to %1$s…</string>
+    <string name="status_opening_shell">Opening terminal…</string>
+    <string name="connection_failed">Connection failed</string>
+    <string name="disconnected">Disconnected</string>
+    <string name="retry">Retry</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="reconnect">Reconnect</string>
+    <string name="copy_all">Copy all</string>
+    <string name="paste">Paste</string>
+    <string name="clear_screen">Clear screen</string>
+    <string name="font_increase">Increase font size</string>
+    <string name="font_decrease">Decrease font size</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="nothing_to_copy">Nothing to copy</string>
+    <string name="exit_confirm_title">Disconnect?</string>
+    <string name="exit_confirm_message">The current SSH session will be disconnected.</string>
 
-    <string name="unknown_host_title">未知的主机密钥</string>
-    <string name="unknown_host_message">首次连接到 %1$s\n\n密钥类型：%2$s\n指纹：%3$s\n\n请确认该指纹与服务器一致后再继续。</string>
-    <string name="host_key_changed_title">主机密钥已更改</string>
-    <string name="host_key_changed_message">警告：%1$s 的主机密钥已更改。\n\n密钥类型：%2$s\n新指纹：%3$s\n\n这可能是中间人攻击，只有在确认服务器确实更换了密钥后才应继续。</string>
-    <string name="trust_and_continue">信任并继续</string>
+    <string name="unknown_host_title">Unknown host key</string>
+    <string name="unknown_host_message">First connection to %1$s\n\nKey type: %2$s\nFingerprint: %3$s\n\nVerify that this fingerprint matches the server before continuing.</string>
+    <string name="host_key_changed_title">Host key changed</string>
+    <string name="host_key_changed_message">Warning: the host key for %1$s has changed.\n\nKey type: %2$s\nNew fingerprint: %3$s\n\nThis may indicate a man-in-the-middle attack. Continue only if you are certain the server changed its key.</string>
+    <string name="trust_and_continue">Trust and continue</string>
 
     <string name="ctrl">Ctrl</string>
     <string name="alt">Alt</string>
@@ -81,17 +81,40 @@
     <string name="arrow_down">↓</string>
     <string name="arrow_left">←</string>
     <string name="arrow_right">→</string>
-    <string name="terminal_default_title">终端</string>
+    <string name="terminal_default_title">Terminal</string>
     <string name="avatar_prompt" translatable="false">&gt;_</string>
     <string name="default_port" translatable="false">22</string>
     <string name="host_details">%1$s · %2$s</string>
     <string name="status_failed">%1$s\n%2$s</string>
-    <string name="send_failed">发送数据失败</string>
+    <string name="send_failed">Failed to send data</string>
 
-    <string name="error_auth">认证失败：请检查用户名、密码或私钥是否正确</string>
-    <string name="error_unknown_host">未信任的主机密钥，连接已取消</string>
-    <string name="error_host_changed">主机密钥已更改，连接已取消</string>
-    <string name="error_refused">连接被拒绝，请检查地址和端口</string>
-    <string name="error_timeout">连接超时，请检查网络和服务器地址</string>
-    <string name="error_network">网络不可达，请检查网络连接</string>
+    <string name="error_auth">Authentication failed. Check the username, password, or private key.</string>
+    <string name="error_unknown_host">The host key is not trusted; the connection was cancelled.</string>
+    <string name="error_host_changed">The host key has changed; the connection was cancelled.</string>
+    <string name="error_refused">Connection refused. Check the address and port.</string>
+    <string name="error_timeout">Connection timed out. Check the network and server address.</string>
+    <string name="error_network">Network unreachable. Check your network connection.</string>
+
+    <string name="local_shell_banner">"Local shell · running as the app (no root)\nType help for built-in commands, exit to quit."</string>
+    <string name="local_shell_help">"Built-in commands:\n  help            Show this help\n  cd [dir]        Change directory (supports ~ and -)\n  pwd             Show the current directory\n  clear           Clear the screen\n  history         Show command history\n  export K=V      Set an environment variable (use export alone to list)\n  unset K         Remove an environment variable\n  exit / logout   Quit the local terminal\n\nAll other commands run through Android\'s /system/bin/sh (toybox), for example:\n  ls -l, cat file, echo, ps, top, id, uname, getprop, df, du, date…\n\nNote: commands run as the app with no root access and can only reach directories the app can access."</string>
+    <string name="local_shell_command_failed">Unable to run command: %1$s</string>
+    <string name="local_shell_not_a_directory">"cd: %1$s: Not a directory"</string>
+    <string name="local_shell_process_not_accepting_input">[Process is not accepting input]</string>
+    <string name="local_shell_stdin_closed">[Standard input closed]</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">Follow system</string>
+    <string name="language_english">English</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="settings_about_section">About</string>
+    <string name="settings_about">About this app</string>
+    <string name="settings_version_value">Version %1$s</string>
+    <string name="about_message">%1$s %2$s\n\nA lightweight SSH and local terminal client.\n\nBuilt with open source software. See “Open source licenses” for details.</string>
+    <string name="settings_open_source">Open source licenses</string>
+    <string name="settings_open_source_summary">Third-party components and their licenses</string>
+    <string name="licenses_title">Open source licenses</string>
+    <string name="licenses_load_failed">Unable to load the license information.</string>
+    <string name="ok">OK</string>
 </resources>

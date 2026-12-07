@@ -1,9 +1,13 @@
-# 项目名称
+# SimpleSSH
+
+[![CI](https://github.com/iamxz/SimpleSSH/actions/workflows/ci.yml/badge.svg)](https://github.com/iamxz/SimpleSSH/actions/workflows/ci.yml)
+[![Release](https://github.com/iamxz/SimpleSSH/actions/workflows/release.yml/badge.svg)](https://github.com/iamxz/SimpleSSH/actions/workflows/release.yml)
 
 Android SSH 终端客户端，使用 Kotlin 编写，基于 JSch 实现 SSH 连接并内置轻量终端模拟器。
 
 ## 功能特性
 
+- **多语言界面**：跟随系统语言自动切换，中文系统显示中文，其他语言默认显示英文；也可在设置中手动选择「跟随系统 / English / 简体中文」。
 - **内置本机终端**：主机列表内置「本机终端」入口，无需服务器即可运行 Android 自带的 `/system/bin/sh`（toybox）。
 - **主机管理**：添加、编辑、删除 SSH 主机，支持自定义名称、地址、端口与用户名。
 - **两种认证方式**：密码认证，或粘贴 / 从文件导入 OpenSSH / PEM 私钥（支持私钥口令）。
@@ -13,6 +17,7 @@ Android SSH 终端客户端，使用 Kotlin 编写，基于 JSch 实现 SSH 连�
 - **快捷按键**：两排按键，提供 Esc、Tab、Ctrl / Alt 粘滞修饰键、方向键、Home / End、`|` `~` `/` `-` 常用符号、C-c 组合键与粘贴。
 - **本地命令行体验**：本机终端支持本地回显、退格、左右移动、历史命令、Tab 文件名补全、Ctrl+C 终止命令、Ctrl+D 结束输入与内置 `cd` / `pwd` / `export` 等命令。
 - **会话菜单**：复制全部输出、粘贴、清屏、调整字号、断开 / 重连。
+- **设置与声明**：设置页可切换应用语言、查看版本信息，并查看开源软件声明（Apache 2.0、BSD-3-Clause、GPLv2 + Classpath Exception 许可全文）。
 
 ## 环境要求
 
@@ -59,9 +64,14 @@ app/src/main/java/com/sshterm/
 │   └── Cell.kt                # 终端字符单元
 ├── ui/
 │   ├── HostAdapter.kt         # 主机列表适配器
-│   └── HostEditActivity.kt    # 新增 / 编辑主机
-└── util/                      # 工具类（Base64、WindowInsets 等）
+│   ├── HostEditActivity.kt    # 新增 / 编辑主机
+│   ├── SettingsActivity.kt    # 设置（语言 / 关于 / 开源声明）
+│   └── LicensesActivity.kt    # 开源软件许可全文
+└── util/                      # 工具类（Base64、WindowInsets、AppLanguage 等）
 ```
+
+开源软件声明全文放在 `app/src/main/assets/open_source_licenses.html`（英文）与
+`open_source_licenses-zh.html`（中文），由设置页进入查看。
 
 ## 依赖
 
@@ -96,6 +106,31 @@ getprop ro.product.model
 - 首次连接会显示服务器主机密钥指纹，请与服务器实际指纹核对后再信任。
 - 若提示“主机密钥已更改”，可能意味着服务器更换了密钥或存在中间人攻击，请谨慎处理。
 - 请勿将私钥、密码或签名文件提交到版本库（`.gitignore` 已排除常见签名文件与本地配置）。
+
+## 自动构建与发布
+
+项目使用 GitHub Actions 完成持续集成与发布：
+
+- **CI**（`.github/workflows/ci.yml`）：推送或提交 Pull Request 到 `main` 时，自动运行单元测试、Lint 和 Debug 构建，并上传 APK 产物。
+- **Release**（`.github/workflows/release.yml`）：推送 `v*` 标签时自动构建 APK，并创建 GitHub Release（发布页）。未配置签名时发布会回退为 Debug 签名 APK，同样可以直接安装。
+
+发布新版本：
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+发布页会自动生成更新说明，并附带 `SimpleSSH-v1.0.0.apk`。也可以在 Actions 页面手动触发 Release 工作流并填写标签名。
+
+如需发布正式签名的 APK，在仓库 `Settings → Secrets and variables → Actions` 中添加以下 Secret：
+
+| Secret | 说明 |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | 签名密钥库的 Base64 内容，可用 `base64 -i release.jks \| tr -d '\n'` 生成 |
+| `ANDROID_KEYSTORE_PASSWORD` | 密钥库密码 |
+| `ANDROID_KEY_ALIAS` | 密钥别名 |
+| `ANDROID_KEY_PASSWORD` | 密钥密码 |
 
 ## 许可证
 

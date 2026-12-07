@@ -22,6 +22,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sshterm.R
 import com.sshterm.data.Host
 import com.sshterm.data.HostStore
+import com.sshterm.local.LocalShellMessages
 import com.sshterm.local.LocalShellSession
 import com.sshterm.databinding.ActivityTerminalBinding
 import com.sshterm.ssh.HostKeyInfo
@@ -405,6 +406,14 @@ class TerminalActivity : AppCompatActivity() {
         localSession = LocalShellSession(
             homeDir = homeDir,
             tempDir = cacheDir,
+            messages = LocalShellMessages(
+                banner = getString(R.string.local_shell_banner),
+                help = getString(R.string.local_shell_help),
+                commandFailed = { getString(R.string.local_shell_command_failed, it) },
+                notADirectory = { getString(R.string.local_shell_not_a_directory, it) },
+                processNotAcceptingInput = getString(R.string.local_shell_process_not_accepting_input),
+                stdinClosed = getString(R.string.local_shell_stdin_closed)
+            ),
             emit = { bytes ->
                 mainHandler.post {
                     if (isFinishing || isDestroyed) return@post

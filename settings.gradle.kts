@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SshTerm"
+rootProject.name = "SimpleSSH"
 include(":app")

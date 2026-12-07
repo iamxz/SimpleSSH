@@ -51,7 +51,7 @@ class SshConnection(
     fun connect(timeoutMs: Int = 20000) {
         if (config.auth == HostAuth.KEY) {
             require(config.privateKey.contains("PRIVATE KEY")) {
-                "私钥格式不受支持，请使用 OpenSSH 或 PEM 格式的私钥"
+                "Unsupported private key format; use an OpenSSH or PEM key"
             }
             val passphrase = config.passphrase.takeIf { it.isNotEmpty() }?.toByteArray()
             jsch.addIdentity(
@@ -86,7 +86,7 @@ class SshConnection(
     }
 
     fun openShell(cols: Int, rows: Int, timeoutMs: Int = 15000) {
-        val currentSession = session ?: throw JSchException("SSH 会话尚未建立")
+        val currentSession = session ?: throw JSchException("SSH session is not established")
         val shell = currentSession.openChannel("shell") as ChannelShell
         shell.setPtyType("xterm-256color", cols, rows, 0, 0)
         inputStream = shell.inputStream
@@ -107,7 +107,7 @@ class SshConnection(
     }
 
     fun write(data: ByteArray) {
-        val output = outputStream ?: throw IllegalStateException("终端尚未就绪")
+        val output = outputStream ?: throw IllegalStateException("Terminal is not ready")
         synchronized(writeLock) {
             output.write(data)
             output.flush()

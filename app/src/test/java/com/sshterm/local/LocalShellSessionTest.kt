@@ -27,6 +27,14 @@ class LocalShellSessionTest {
         session = LocalShellSession(
             homeDir = home,
             tempDir = File(root, "tmp").apply { mkdirs() },
+            messages = LocalShellMessages(
+                banner = "Local shell · test build",
+                help = "Built-in commands:\n  help            Show this help",
+                commandFailed = { "Unable to run command: $it" },
+                notADirectory = { "cd: $it: Not a directory" },
+                processNotAcceptingInput = "[Process is not accepting input]",
+                stdinClosed = "[Standard input closed]"
+            ),
             shellPath = "/bin/sh",
             emit = { bytes -> output.append(String(bytes, Charsets.UTF_8)) },
             onExit = { exitLatch.countDown() }
@@ -55,8 +63,8 @@ class LocalShellSessionTest {
             "help output must not contain bare line feeds",
             Regex("(?<!\\r)\\n").containsMatchIn(text)
         )
-        assertTrue(lines().contains("内置命令："))
-        assertTrue(lines().any { it.startsWith("help ") && it.endsWith("显示本帮助") })
+        assertTrue(lines().contains("Built-in commands:"))
+        assertTrue(lines().any { it.startsWith("help ") && it.endsWith("Show this help") })
     }
 
     @Test
@@ -130,7 +138,7 @@ class LocalShellSessionTest {
     @Test
     fun rejectsMissingDirectory() {
         run("cd does-not-exist")
-        assertTrue(output.contains("不是目录"))
+        assertTrue(output.contains("Not a directory"))
     }
 
     @Test
