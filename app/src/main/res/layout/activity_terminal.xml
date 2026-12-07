@@ -25,14 +25,10 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <com.iamxz.simplessh.terminal.TerminalView
+        <androidx.compose.ui.platform.ComposeView
             android:id="@+id/terminalView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingStart="6dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="6dp"
-            android:paddingBottom="4dp" />
+            android:layout_height="match_parent" />
 
         <LinearLayout
             android:id="@+id/overlay"
@@ -227,15 +223,4 @@
         </LinearLayout>
     </HorizontalScrollView>
 
-    <EditText
-        android:id="@+id/hiddenInput"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:alpha="0"
-        android:background="@null"
-        android:importantForAutofill="no"
-        android:imeOptions="flagNoExtractUi|flagNoFullscreen|flagNoPersonalizedLearning"
-        android:inputType="textNoSuggestions"
-        android:maxLines="1"
-        android:textCursorDrawable="@null" />
 </LinearLayout>

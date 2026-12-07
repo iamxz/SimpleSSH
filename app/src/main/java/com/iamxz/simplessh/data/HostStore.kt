@@ -2,6 +2,7 @@ package com.iamxz.simplessh.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.annotation.SuppressLint
 import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
@@ -82,22 +83,41 @@ class HostStore(context: Context) {
         const val FILE_NAME = "ssh_hosts_secure"
         const val KEY_HOSTS = "hosts"
 
+        /**
+         * The encrypted preferences are shared process-wide: creating them
+         * involves Android Keystore work that would otherwise be repeated on
+         * the main thread every time a screen opens.
+         */
+        @Volatile
+        private var cachedPreferences: SharedPreferences? = null
+        // Only the application context is retained, which lives as long as the process.
+        @SuppressLint("StaticFieldLeak")
+        private var cachedFor: Context? = null
+
         fun createPreferences(context: Context): SharedPreferences {
-            return try {
-                val masterKey = MasterKey.Builder(context)
-                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                    .build()
-                EncryptedSharedPreferences.create(
-                    context,
-                    FILE_NAME,
-                    masterKey,
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-                )
-            } catch (e: Throwable) {
-                // A broken keystore entry would otherwise make the app unusable.
-                Log.e(TAG, "Encrypted preferences unavailable, falling back to private prefs", e)
-                context.getSharedPreferences("${FILE_NAME}_fallback", Context.MODE_PRIVATE)
+            val appContext = context.applicationContext
+            if (cachedFor === appContext) cachedPreferences?.let { return it }
+            return synchronized(this) {
+                if (cachedFor === appContext) cachedPreferences?.let { return@synchronized it }
+                val created = try {
+                    val masterKey = MasterKey.Builder(context)
+                        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                        .build()
+                    EncryptedSharedPreferences.create(
+                        context,
+                        FILE_NAME,
+                        masterKey,
+                        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                    )
+                } catch (e: Throwable) {
+                    // A broken keystore entry would otherwise make the app unusable.
+                    Log.e(TAG, "Encrypted preferences unavailable, falling back to private prefs", e)
+                    context.getSharedPreferences("${FILE_NAME}_fallback", Context.MODE_PRIVATE)
+                }
+                cachedPreferences = created
+                cachedFor = appContext
+                created
             }
         }
     }

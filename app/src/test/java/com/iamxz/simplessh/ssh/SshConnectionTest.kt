@@ -38,7 +38,7 @@ class SshConnectionTest {
         server.passwordAuthenticator = PasswordAuthenticator { username, password, _ ->
             username == USER && password == PASSWORD
         }
-        server.shellFactory = ProcessShellFactory("/bin/cat", "/bin/cat")
+        server.shellFactory = ProcessShellFactory(echoCommand(), echoCommand())
         server.start()
     }
 
@@ -47,6 +47,10 @@ class SshConnectionTest {
         server.stop(true)
         tempDir.deleteRecursively()
     }
+
+    /** `cat` echoes stdin on POSIX; cmd.exe does the same on the Windows dev box. */
+    private fun echoCommand(): String =
+        if (System.getProperty("os.name").orEmpty().lowercase().contains("win")) "cmd.exe" else "/bin/cat"
 
     @Test
     fun connectsWithPasswordAndRunsInteractiveShell() {

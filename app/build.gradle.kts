@@ -1,13 +1,15 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 val releaseKeystore = System.getenv("ANDROID_KEYSTORE_PATH")?.let { file(it) }
 
 android {
     namespace = "com.iamxz.simplessh"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.iamxz.simplessh"
@@ -46,13 +48,16 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        }
     }
 
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        compose = true
     }
 
     testOptions {
@@ -83,6 +88,13 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("com.github.mwiede:jsch:2.28.9")
+
+    // Terminal emulation (libvterm + Compose UI), maintained by the ConnectBot author.
+    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("org.connectbot:termlib:0.4.0")
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 

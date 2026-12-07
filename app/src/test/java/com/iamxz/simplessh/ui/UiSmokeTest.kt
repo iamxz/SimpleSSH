@@ -13,6 +13,7 @@ import com.iamxz.simplessh.MainActivity
 import com.iamxz.simplessh.R
 import com.iamxz.simplessh.data.HostStore
 import com.iamxz.simplessh.databinding.ActivityTerminalBinding
+import com.iamxz.simplessh.session.TerminalSessionManager
 import com.iamxz.simplessh.util.AppLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -33,6 +34,7 @@ class UiSmokeTest {
 
     @Before
     fun clearHosts() {
+        TerminalSessionManager.closeAll()
         val store = HostStore(context)
         store.load().forEach { store.delete(it.id) }
     }
@@ -42,7 +44,7 @@ class UiSmokeTest {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
         val list = activity.findViewById<RecyclerView>(R.id.hostList)
-        assertEquals(1, list.adapter?.itemCount) // built-in local terminal entry
+        assertEquals(0, list.adapter?.itemCount)
         activity.findViewById<View>(R.id.addButton).performClick()
 
         val started = shadowOf(activity).peekNextStartedActivity()
@@ -67,7 +69,7 @@ class UiSmokeTest {
 
         val main = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         val list = main.findViewById<RecyclerView>(R.id.hostList)
-        assertEquals(2, list.adapter?.itemCount) // local terminal + saved host
+        assertEquals(1, list.adapter?.itemCount) // the saved host
     }
 
     @Test
@@ -92,14 +94,14 @@ class UiSmokeTest {
     fun stringsDefaultToEnglishOutsideChineseLocales() {
         val resources = localizedResources(Locale.JAPAN)
         assertEquals("SimpleSSH", resources.getString(R.string.app_name))
-        assertEquals("Local Terminal", resources.getString(R.string.local_terminal))
+        assertEquals("SSH Hosts", resources.getString(R.string.hosts_title))
     }
 
     @Test
     fun stringsUseChineseForChineseLocales() {
         val resources = localizedResources(Locale.SIMPLIFIED_CHINESE)
         assertEquals("SimpleSSH", resources.getString(R.string.app_name))
-        assertEquals("本机终端", resources.getString(R.string.local_terminal))
+        assertEquals("SSH 主机", resources.getString(R.string.hosts_title))
     }
 
     @Test

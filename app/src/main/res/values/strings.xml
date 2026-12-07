@@ -3,9 +3,6 @@
     <string name="app_name">SimpleSSH</string>
 
     <string name="hosts_title">SSH Hosts</string>
-    <string name="local_terminal">Local Terminal</string>
-    <string name="local_terminal_subtitle">Local Shell</string>
-    <string name="local_terminal_details">Local Shell · No server needed</string>
     <string name="add_host">Add host</string>
     <string name="edit_host">Edit host</string>
     <string name="more_options">More options</string>
@@ -41,7 +38,12 @@
     <string name="delete_host_title">Delete host</string>
     <string name="delete_host_message">Delete “%1$s”?</string>
     <string name="cancel">Cancel</string>
-    <string name="exit">Exit</string>
+
+    <string name="session_in_progress">Active</string>
+    <string name="session_connecting">Connecting…</string>
+    <string name="session_backgrounded">Session is still running in the background</string>
+    <string name="session_disconnect_title">Disconnect session</string>
+    <string name="session_disconnect_message">Disconnect “%1$s”? The session will be closed.</string>
 
     <string name="status_connecting">Connecting to %1$s…</string>
     <string name="status_opening_shell">Opening terminal…</string>
@@ -57,8 +59,6 @@
     <string name="font_decrease">Decrease font size</string>
     <string name="copied">Copied to clipboard</string>
     <string name="nothing_to_copy">Nothing to copy</string>
-    <string name="exit_confirm_title">Disconnect?</string>
-    <string name="exit_confirm_message">The current SSH session will be disconnected.</string>
 
     <string name="unknown_host_title">Unknown host key</string>
     <string name="unknown_host_message">First connection to %1$s\n\nKey type: %2$s\nFingerprint: %3$s\n\nVerify that this fingerprint matches the server before continuing.</string>
@@ -95,13 +95,6 @@
     <string name="error_timeout">Connection timed out. Check the network and server address.</string>
     <string name="error_network">Network unreachable. Check your network connection.</string>
 
-    <string name="local_shell_banner">"Local shell · running as the app (no root)\nType help for built-in commands, exit to quit."</string>
-    <string name="local_shell_help">"Built-in commands:\n  help            Show this help\n  cd [dir]        Change directory (supports ~ and -)\n  pwd             Show the current directory\n  clear           Clear the screen\n  history         Show command history\n  export K=V      Set an environment variable (use export alone to list)\n  unset K         Remove an environment variable\n  exit / logout   Quit the local terminal\n\nAll other commands run through Android\'s /system/bin/sh (toybox), for example:\n  ls -l, cat file, echo, ps, top, id, uname, getprop, df, du, date…\n\nNote: commands run as the app with no root access and can only reach directories the app can access."</string>
-    <string name="local_shell_command_failed">Unable to run command: %1$s</string>
-    <string name="local_shell_not_a_directory">"cd: %1$s: Not a directory"</string>
-    <string name="local_shell_process_not_accepting_input">[Process is not accepting input]</string>
-    <string name="local_shell_stdin_closed">[Standard input closed]</string>
-
     <string name="settings_title">Settings</string>
     <string name="settings_general">General</string>
     <string name="settings_language">Language</string>
@@ -111,7 +104,7 @@
     <string name="settings_about_section">About</string>
     <string name="settings_about">About this app</string>
     <string name="settings_version_value">Version %1$s</string>
-    <string name="about_message">%1$s %2$s\n\nA lightweight SSH and local terminal client.\n\nBuilt with open source software. See “Open source licenses” for details.</string>
+    <string name="about_message">%1$s %2$s\n\nA lightweight SSH client.\n\nBuilt with open source software. See “Open source licenses” for details.</string>
     <string name="settings_open_source">Open source licenses</string>
     <string name="settings_open_source_summary">Third-party components and their licenses</string>
     <string name="licenses_title">Open source licenses</string>

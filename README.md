@@ -3,28 +3,28 @@
 [![CI](https://github.com/iamxz/SimpleSSH/actions/workflows/ci.yml/badge.svg)](https://github.com/iamxz/SimpleSSH/actions/workflows/ci.yml)
 [![Release](https://github.com/iamxz/SimpleSSH/actions/workflows/release.yml/badge.svg)](https://github.com/iamxz/SimpleSSH/actions/workflows/release.yml)
 
-Android SSH 终端客户端，使用 Kotlin 编写，基于 JSch 实现 SSH 连接并内置轻量终端模拟器。
+Android SSH 终端客户端，使用 Kotlin 编写，基于 JSch 实现 SSH 连接。终端模拟与渲染使用 [ConnectBot Terminal](https://github.com/connectbot/termlib)（`org.connectbot:termlib`，libvterm + Compose，Apache-2.0）。
 
 ## 功能特性
 
 - **多语言界面**：跟随系统语言自动切换，中文系统显示中文，其他语言默认显示英文；也可在设置中手动选择「跟随系统 / English / 简体中文」。
-- **内置本机终端**：主机列表内置「本机终端」入口，无需服务器即可运行 Android 自带的 `/system/bin/sh`（toybox）。
 - **主机管理**：添加、编辑、删除 SSH 主机，支持自定义名称、地址、端口与用户名。
 - **两种认证方式**：密码认证，或粘贴 / 从文件导入 OpenSSH / PEM 私钥（支持私钥口令）。
 - **安全的凭据存储**：主机信息与密码、私钥通过 `EncryptedSharedPreferences`（AES-256-GCM）加密保存在本机。
 - **主机密钥校验**：首次连接提示指纹，密钥变更时给出中间人攻击警告，并以 OpenSSH `known_hosts` 格式持久化。
-- **交互式终端**：内置 VT/ANSI 终端模拟器，支持颜色、光标定位与常见转义序列。
-- **快捷按键**：两排按键，提供 Esc、Tab、Ctrl / Alt 粘滞修饰键、方向键、Home / End、`|` `~` `/` `-` 常用符号、C-c 组合键与粘贴。
-- **本地命令行体验**：本机终端支持本地回显、退格、左右移动、历史命令、Tab 文件名补全、Ctrl+C 终止命令、Ctrl+D 结束输入与内置 `cd` / `pwd` / `export` 等命令。
-- **会话菜单**：复制全部输出、粘贴、清屏、调整字号、断开 / 重连。
+- **交互式终端**：基于 libvterm 的终端模拟（ConnectBot termlib），支持 256 色 / 真彩、宽字符与中日韩文字、自动换行、备用屏幕（vim / htop 等全屏程序）、选区与长按复制、双指缩放。
+- **快捷按键**：两排按键，提供 Esc、Tab、Ctrl / Alt 粘滞修饰键（对软键盘输入同样生效）、方向键、Home / End、`|` `~` `/` `-` 常用符号、C-c 组合键与粘贴。
+- **输入位置跟随**：软键盘弹出/收起、屏幕旋转、分屏等窗口变化后，终端按新尺寸重新排版并把新网格同步给远端 PTY；回车提交时带回到底部。
+- **会话后台运行**：在终端界面按返回只会退出界面，SSH 会话继续在后台运行；主机列表会显示「进行中」状态，点击即可回到原来的终端并保留输出。
+- **会话菜单**：复制全部输出、粘贴、清屏、调整字号、重新连接 / 断开连接。
 - **设置与声明**：设置页可切换应用语言、查看版本信息，并查看开源软件声明（Apache 2.0、BSD-3-Clause、GPLv2 + Classpath Exception 许可全文）。
 
 ## 环境要求
 
 - Android Studio（建议最新稳定版）
 - JDK 17
-- Android SDK：`compileSdk 36`，`minSdk 24`，`targetSdk 36`
-- Gradle 8.13（随项目 wrapper 提供，无需单独安装）
+- Android SDK：`compileSdk 37`（minor 1，需 Android SDK Platform 37.1），`minSdk 24`，`targetSdk 36`
+- Gradle 9.9.3 + AGP 9.1 + Kotlin 2.4（随项目 wrapper 提供，无需单独安装）
 
 ## 构建与运行
 
@@ -46,8 +46,6 @@ Android SSH 终端客户端，使用 Kotlin 编写，基于 JSch 实现 SSH 连�
 ```
 app/src/main/java/com/iamxz/simplessh/
 ├── MainActivity.kt            # 主机列表入口
-├── local/
-│   └── LocalShellSession.kt   # 本机 Shell（/system/bin/sh + 行编辑）
 ├── data/
 │   ├── Host.kt                # 主机数据模型
 │   └── HostStore.kt           # 加密的主机与凭据存储
@@ -56,14 +54,13 @@ app/src/main/java/com/iamxz/simplessh/
 │   ├── SshConnection.kt       # 会话建立与数据收发
 │   ├── FileHostKeyRepository.kt # known_hosts 实现
 │   └── HostKeyInfo.kt         # 主机密钥指纹信息
+├── session/
+│   ├── TerminalSession.kt     # 可脱离界面存活的终端会话
+│   └── TerminalSessionManager.kt # 进行中会话的进程内注册表
 ├── terminal/
-│   ├── TerminalActivity.kt    # 终端会话界面
-│   ├── TerminalView.kt        # 终端渲染与输入
-│   ├── TerminalEmulator.kt    # VT/ANSI 解析与屏幕缓冲
-│   ├── Ansi.kt                # ANSI 颜色与属性
-│   └── Cell.kt                # 终端字符单元
+│   └── TerminalActivity.kt    # 终端会话界面（Compose 终端 + 按键栏）
 ├── ui/
-│   ├── HostAdapter.kt         # 主机列表适配器
+│   ├── HostAdapter.kt         # 主机与进行中会话列表适配器
 │   ├── HostEditActivity.kt    # 新增 / 编辑主机
 │   ├── SettingsActivity.kt    # 设置（语言 / 关于 / 开源声明）
 │   └── LicensesActivity.kt    # 开源软件许可全文
@@ -83,22 +80,8 @@ app/src/main/java/com/iamxz/simplessh/
 - `androidx.security:security-crypto`
 - `com.google.android.material:material`
 - `com.github.mwiede:jsch`（SSH 协议实现）
-
-## 本机终端
-
-主机列表顶部的「本机终端」直接在当前手机上运行命令，不需要 SSH 服务器：
-
-```text
-ls -l            # toybox 命令
-cat notes.txt
-echo hello
-getprop ro.product.model
-```
-
-- 命令以应用自身 UID 运行，**没有 root 权限**
-- 只能访问应用可访问的目录（默认位于应用私有目录 `files/home`）
-- 支持 `cd`、`pwd`、`clear`、`history`、`export`、`unset`、`exit` 等内置命令
-- Tab 补全文件名，上下方向键翻历史，Ctrl+C 终止正在运行的命令
+- `org.connectbot:termlib`（libvterm 终端模拟 + Compose 渲染，Apache-2.0）
+- `androidx.compose:compose-bom`（`ui` / `foundation` / `material3`）
 
 ## 安全说明
 

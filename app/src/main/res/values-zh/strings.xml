@@ -3,9 +3,6 @@
     <string name="app_name">SimpleSSH</string>
 
     <string name="hosts_title">SSH 主机</string>
-    <string name="local_terminal">本机终端</string>
-    <string name="local_terminal_subtitle">本地 Shell</string>
-    <string name="local_terminal_details">本地 Shell · 无需服务器</string>
     <string name="add_host">添加主机</string>
     <string name="edit_host">编辑主机</string>
     <string name="more_options">更多选项</string>
@@ -41,7 +38,12 @@
     <string name="delete_host_title">删除主机</string>
     <string name="delete_host_message">确定删除“%1$s”吗？</string>
     <string name="cancel">取消</string>
-    <string name="exit">退出</string>
+
+    <string name="session_in_progress">进行中</string>
+    <string name="session_connecting">正在连接…</string>
+    <string name="session_backgrounded">会话仍在后台运行</string>
+    <string name="session_disconnect_title">断开会话</string>
+    <string name="session_disconnect_message">确定断开“%1$s”吗？该会话将被关闭。</string>
 
     <string name="status_connecting">正在连接 %1$s…</string>
     <string name="status_opening_shell">正在打开终端…</string>
@@ -57,8 +59,6 @@
     <string name="font_decrease">减小字号</string>
     <string name="copied">已复制到剪贴板</string>
     <string name="nothing_to_copy">没有可复制的内容</string>
-    <string name="exit_confirm_title">断开连接？</string>
-    <string name="exit_confirm_message">当前 SSH 会话将会断开。</string>
 
     <string name="unknown_host_title">未知的主机密钥</string>
     <string name="unknown_host_message">首次连接到 %1$s\n\n密钥类型：%2$s\n指纹：%3$s\n\n请确认该指纹与服务器一致后再继续。</string>
@@ -95,13 +95,6 @@
     <string name="error_timeout">连接超时，请检查网络和服务器地址</string>
     <string name="error_network">网络不可达，请检查网络连接</string>
 
-    <string name="local_shell_banner">"本机 Shell · 以应用身份运行（无 root 权限）\n输入 help 查看内置命令，exit 退出。"</string>
-    <string name="local_shell_help">"内置命令：\n  help            显示本帮助\n  cd [目录]       切换目录（支持 ~ 和 -）\n  pwd             显示当前目录\n  clear           清屏\n  history         显示历史命令\n  export K=V      设置环境变量（export 单独使用可查看）\n  unset K         删除环境变量\n  exit / logout   退出本机终端\n\n其他命令交给 Android 自带的 /system/bin/sh 执行（toybox），例如：\n  ls -l、cat 文件、echo、ps、top、id、uname、getprop、df、du、date…\n\n说明：命令以应用身份运行，无 root 权限，只能访问应用可访问的目录。"</string>
-    <string name="local_shell_command_failed">无法执行命令: %1$s</string>
-    <string name="local_shell_not_a_directory">"cd: %1$s: 不是目录"</string>
-    <string name="local_shell_process_not_accepting_input">[进程不接受输入]</string>
-    <string name="local_shell_stdin_closed">[标准输入已关闭]</string>
-
     <string name="settings_title">设置</string>
     <string name="settings_general">通用</string>
     <string name="settings_language">语言</string>
@@ -111,7 +104,7 @@
     <string name="settings_about_section">关于</string>
     <string name="settings_about">关于本应用</string>
     <string name="settings_version_value">版本 %1$s</string>
-    <string name="about_message">%1$s %2$s\n\n轻量级 SSH 与本地终端客户端。\n\n本应用使用了开源软件，详见“开源软件声明”。</string>
+    <string name="about_message">%1$s %2$s\n\n轻量级 SSH 客户端。\n\n本应用使用了开源软件，详见“开源软件声明”。</string>
     <string name="settings_open_source">开源软件声明</string>
     <string name="settings_open_source_summary">第三方组件及其许可协议</string>
     <string name="licenses_title">开源软件声明</string>

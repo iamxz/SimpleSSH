@@ -38,6 +38,9 @@
         <item name="android:textColor">@color/key_text</item>
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">monospace</item>
+        <!-- Never take focus from the terminal, otherwise the IME closes. -->
+        <item name="android:focusable">false</item>
+        <item name="android:focusableInTouchMode">false</item>
         <item name="backgroundTint">@color/key_bg</item>
         <item name="strokeColor">@color/key_stroke</item>
         <item name="strokeWidth">1dp</item>
