@@ -6,11 +6,11 @@ plugins {
 val releaseKeystore = System.getenv("ANDROID_KEYSTORE_PATH")?.let { file(it) }
 
 android {
-    namespace = "com.sshterm"
+    namespace = "com.iamxz.simplessh"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.sshterm"
+        applicationId = "com.iamxz.simplessh"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

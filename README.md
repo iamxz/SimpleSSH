@@ -44,7 +44,7 @@ Android SSH 终端客户端，使用 Kotlin 编写，基于 JSch 实现 SSH 连�
 ## 项目结构
 
 ```
-app/src/main/java/com/sshterm/
+app/src/main/java/com/iamxz/simplessh/
 ├── MainActivity.kt            # 主机列表入口
 ├── local/
 │   └── LocalShellSession.kt   # 本机 Shell（/system/bin/sh + 行编辑）
