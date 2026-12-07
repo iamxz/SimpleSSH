@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SSH 终端</string>
+
+    <string name="hosts_title">SSH 主机</string>
+    <string name="empty_hosts_title">还没有主机</string>
+    <string name="empty_hosts_hint">点击右下角的 + 添加一台 Linux 服务器</string>
+    <string name="add_host">添加主机</string>
+    <string name="edit_host">编辑主机</string>
+    <string name="more_options">更多选项</string>
+
+    <string name="host_label">名称</string>
+    <string name="host_address">主机地址</string>
+    <string name="host_address_hint">IP 或域名，例如 192.168.1.10</string>
+    <string name="port">端口</string>
+    <string name="username">用户名</string>
+    <string name="auth_type">认证方式</string>
+    <string name="auth_password">密码</string>
+    <string name="auth_key">私钥</string>
+    <string name="password">密码</string>
+    <string name="private_key">私钥内容</string>
+    <string name="private_key_hint">以 -----BEGIN OPENSSH PRIVATE KEY----- 开头</string>
+    <string name="private_key_support">支持 OpenSSH / PEM 格式，凭据仅保存在本机加密存储中。</string>
+    <string name="import_key">从文件导入</string>
+    <string name="passphrase">私钥口令（可选）</string>
+    <string name="save">保存</string>
+    <string name="saved">已保存</string>
+    <string name="key_read_failed">无法读取该文件</string>
+    <string name="key_too_large">私钥文件过大</string>
+
+    <string name="host_required">请填写主机地址</string>
+    <string name="username_required">请填写用户名</string>
+    <string name="invalid_port">端口必须为 1 到 65535</string>
+    <string name="password_required">请填写密码</string>
+    <string name="key_required">请填写或导入私钥</string>
+
+    <string name="connect">连接</string>
+    <string name="edit">编辑</string>
+    <string name="delete">删除</string>
+    <string name="delete_host_title">删除主机</string>
+    <string name="delete_host_message">确定删除“%1$s”吗？</string>
+    <string name="cancel">取消</string>
+    <string name="exit">退出</string>
+
+    <string name="status_connecting">正在连接 %1$s…</string>
+    <string name="status_opening_shell">正在打开终端…</string>
+    <string name="connection_failed">连接失败</string>
+    <string name="disconnected">连接已断开</string>
+    <string name="retry">重试</string>
+    <string name="disconnect">断开连接</string>
+    <string name="reconnect">重新连接</string>
+    <string name="copy_all">复制全部</string>
+    <string name="paste">粘贴</string>
+    <string name="clear_screen">清屏</string>
+    <string name="font_increase">增大字号</string>
+    <string name="font_decrease">减小字号</string>
+    <string name="copied">已复制到剪贴板</string>
+    <string name="nothing_to_copy">没有可复制的内容</string>
+    <string name="exit_confirm_title">断开连接？</string>
+    <string name="exit_confirm_message">当前 SSH 会话将会断开。</string>
+
+    <string name="unknown_host_title">未知的主机密钥</string>
+    <string name="unknown_host_message">首次连接到 %1$s\n\n密钥类型：%2$s\n指纹：%3$s\n\n请确认该指纹与服务器一致后再继续。</string>
+    <string name="host_key_changed_title">主机密钥已更改</string>
+    <string name="host_key_changed_message">警告：%1$s 的主机密钥已更改。\n\n密钥类型：%2$s\n新指纹：%3$s\n\n这可能是中间人攻击，只有在确认服务器确实更换了密钥后才应继续。</string>
+    <string name="trust_and_continue">信任并继续</string>
+
+    <string name="ctrl">控制</string>
+    <string name="esc">Esc</string>
+    <string name="tab">Tab</string>
+    <string name="key_ctrl_c">C-c</string>
+    <string name="key_ctrl_d">C-d</string>
+    <string name="arrow_up">↑</string>
+    <string name="arrow_down">↓</string>
+    <string name="arrow_left">←</string>
+    <string name="arrow_right">→</string>
+    <string name="terminal_default_title">终端</string>
+    <string name="avatar_prompt" translatable="false">&gt;_</string>
+    <string name="default_port" translatable="false">22</string>
+    <string name="host_details">%1$s · %2$s</string>
+    <string name="status_failed">%1$s\n%2$s</string>
+    <string name="send_failed">发送数据失败</string>
+
+    <string name="error_auth">认证失败：请检查用户名、密码或私钥是否正确</string>
+    <string name="error_unknown_host">未信任的主机密钥，连接已取消</string>
+    <string name="error_host_changed">主机密钥已更改，连接已取消</string>
+    <string name="error_refused">连接被拒绝，请检查地址和端口</string>
+    <string name="error_timeout">连接超时，请检查网络和服务器地址</string>
+    <string name="error_network">网络不可达，请检查网络连接</string>
+</resources>

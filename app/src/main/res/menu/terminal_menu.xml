@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_copy"
+        android:title="@string/copy_all" />
+    <item
+        android:id="@+id/action_paste"
+        android:title="@string/paste" />
+    <item
+        android:id="@+id/action_clear"
+        android:title="@string/clear_screen" />
+    <item
+        android:id="@+id/action_font_increase"
+        android:title="@string/font_increase" />
+    <item
+        android:id="@+id/action_font_decrease"
+        android:title="@string/font_decrease" />
+    <item
+        android:id="@+id/action_reconnect"
+        android:title="@string/reconnect" />
+    <item
+        android:id="@+id/action_disconnect"
+        android:title="@string/disconnect" />
+</menu>

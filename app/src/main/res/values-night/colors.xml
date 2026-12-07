@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#4DB6AC</color>
+    <color name="on_brand">#00332E</color>
+    <color name="brand_container">#00504A</color>
+    <color name="on_brand_container">#B2DFDB</color>
+
+    <color name="card_bg">#161A1F</color>
+    <color name="card_stroke">#1FFFFFFF</color>
+    <color name="avatar_bg">#123B36</color>
+    <color name="terminal_green">#4DB6AC</color>
+</resources>
