@@ -1,140 +1,143 @@
+<div align="center">
+
 # SimpleSSH
 
-[![CI](https://github.com/iamxz/SimpleSSH/actions/workflows/ci.yml/badge.svg)](https://github.com/iamxz/SimpleSSH/actions/workflows/ci.yml)
-[![Release](https://github.com/iamxz/SimpleSSH/actions/workflows/release.yml/badge.svg)](https://github.com/iamxz/SimpleSSH/actions/workflows/release.yml)
+![Android](https://img.shields.io/badge/Android-24%2B-3DDC84?logo=android\&logoColor=white)
 
-Android SSH 终端客户端，使用 Kotlin 编写，基于 JSch 实现 SSH 连接。终端模拟与渲染使用 [ConnectBot Terminal](https://github.com/connectbot/termlib)（`org.connectbot:termlib`，libvterm + Compose，Apache-2.0）。
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin\&logoColor=white)
 
-## 功能特性
+**在手机上连接 Linux 服务器的轻量 SSH 客户端。**
 
-- **多语言界面**：跟随系统语言自动切换，中文系统显示中文，其他语言默认显示英文；也可在设置中手动选择「跟随系统 / English / 简体中文」。
-- **主机管理**：添加、编辑、删除 SSH 主机，支持自定义名称、地址、端口与用户名。
-- **两种认证方式**：密码认证，或粘贴 / 从文件导入 OpenSSH / PEM 私钥（支持私钥口令）。
-- **安全的凭据存储**：主机信息与密码、私钥通过 `EncryptedSharedPreferences`（AES-256-GCM）加密保存在本机。
-- **主机密钥校验**：首次连接提示指纹，密钥变更时给出中间人攻击警告，并以 OpenSSH `known_hosts` 格式持久化。
-- **交互式终端**：基于 libvterm 的终端模拟（ConnectBot termlib），支持 256 色 / 真彩、宽字符与中日韩文字、自动换行、备用屏幕（vim / htop 等全屏程序）、选区与长按复制、双指缩放。
-- **快捷按键**：两排按键，提供 Esc、Tab、Ctrl / Alt 粘滞修饰键（对软键盘输入同样生效）、方向键、Home / End、`|` `~` `/` `-` 常用符号、C-c 组合键与粘贴。
-- **输入位置跟随**：软键盘弹出/收起、屏幕旋转、分屏等窗口变化后，终端按新尺寸重新排版并把新网格同步给远端 PTY；回车提交时带回到底部。
-- **会话后台运行**：在终端界面按返回只会退出界面，SSH 会话继续在后台运行；主机列表会显示「进行中」状态，点击即可回到原来的终端并保留输出。
-- **会话菜单**：复制全部输出、粘贴、清屏、调整字号、重新连接 / 断开连接。
-- **设置与声明**：设置页可切换应用语言、查看版本信息，并查看开源软件声明（Apache 2.0、BSD-3-Clause、GPLv2 + Classpath Exception 许可全文）。
+保存常用主机，用密码或私钥登录，进入完整可用的交互式终端——vim、htop、tmux 等全屏程序运行如常。
 
-## 环境要求
+---
 
-- Android Studio（建议最新稳定版）
-- JDK 17
-- Android SDK：`compileSdk 37`（minor 1，需 Android SDK Platform 37.1），`minSdk 24`，`targetSdk 36`
-- Gradle 9.9.3 + AGP 9.1 + Kotlin 2.4（随项目 wrapper 提供，无需单独安装）
+> **设计取舍**：只做「连上去、敲命令」。不含 SFTP、端口转发或云同步，把精力集中在终端体验本身。
 
-## 构建与运行
+## 目录
 
-1. 使用 Android Studio 打开项目根目录。
-2. 确认 `local.properties` 中的 `sdk.dir` 指向本机 Android SDK。
-3. 同步 Gradle 后直接运行：
+- [功能](#功能)
+- [快速开始](#快速开始)
+- [项目结构](#项目结构)
+- [技术选型](#技术选型)
+- [设计要点](#设计要点)
+- [安全模型](#安全模型)
+- [持续集成与发布](#持续集成与发布)
+- [更新日志](#更新日志)
+- [许可证](#许可证)
+
+## 功能
+
+- **主机管理** — 新增、编辑、删除条目，自定义名称、地址、端口与用户名。
+- **认证方式** — 密码，或 OpenSSH / PEM 私钥（可粘贴、可从文件导入，支持私钥口令）。
+- **凭据保护** — 主机与凭据经 `EncryptedSharedPreferences`（AES-256-SIV / AES-256-GCM）加密后仅存本机；主机密钥以 OpenSSH `known_hosts` 格式持久化。
+- **终端体验** — 256 色 / 真彩、宽字符与中日韩文字、自动换行、备用屏幕（vim、htop 等全屏程序）、选中复制、双指缩放。
+- **按键栏** — Esc、Tab、方向键、Home / End、`|` `~` `/` `-`、`C-c` 与粘贴；Ctrl / Alt 为粘滞修饰键，同样作用于软键盘输入。
+- **后台会话** — 在终端界面返回不会断开连接，主机列表显示「进行中」，点击即可回到原会话并保留输出。
+- **会话菜单** — 复制全部、粘贴、清屏、调整字号、重连 / 断开。
+- **多语言** — 跟随系统，或手动选择 English / 简体中文；应用内可查看开源许可证全文（中英）。
+
+## 快速开始
+
+### 环境要求
+
+| 项目          | 要求                                                                |
+| :---------- | :---------------------------------------------------------------- |
+| JDK         | 17                                                                |
+| Android SDK | Platform 37.1（`compileSdk 37`，minor 1）、`targetSdk 36`、`minSdk 24` |
+| 构建工具        | Gradle 9.9.3 + AGP 9.1 + Kotlin 2.4（随 wrapper 提供）                 |
+| IDE         | Android Studio 最新稳定版                                              |
+
+### 构建与运行
 
 ```bash
-./gradlew assembleDebug        # 构建 Debug APK
-./gradlew installDebug         # 安装到已连接的设备
-./gradlew test                 # 运行单元测试
-./gradlew lint                 # 运行静态检查
+git clone git@github.com:iamxz/SimpleSSH.git
+cd SimpleSSH
+
+./gradlew assembleDebug   # 构建 Debug APK
+./gradlew installDebug    # 安装到已连接的设备
+./gradlew test            # 单元测试（JVM + Robolectric）
+./gradlew lint            # 静态检查
 ```
 
-产物位于 `app/build/outputs/apk/`。
+首次构建前确认 `local.properties` 中的 `sdk.dir` 指向本机 Android SDK（用 Android Studio 打开项目会自动生成）。产物位于 `app/build/outputs/apk/`。
 
 ## 项目结构
 
-```
+<details>
+
+<summary>展开查看目录树</summary>
+
+```text
 app/src/main/java/com/iamxz/simplessh/
-├── MainActivity.kt            # 主机列表入口
-├── data/
-│   ├── Host.kt                # 主机数据模型
-│   └── HostStore.kt           # 加密的主机与凭据存储
-├── ssh/
-│   ├── SshConfig.kt           # SSH 连接参数
-│   ├── SshConnection.kt       # 会话建立与数据收发
-│   ├── FileHostKeyRepository.kt # known_hosts 实现
-│   └── HostKeyInfo.kt         # 主机密钥指纹信息
-├── session/
-│   ├── TerminalSession.kt     # 可脱离界面存活的终端会话
-│   └── TerminalSessionManager.kt # 进行中会话的进程内注册表
-├── terminal/
-│   └── TerminalActivity.kt    # 终端会话界面（Compose 终端 + 按键栏）
-├── ui/
-│   ├── HostAdapter.kt         # 主机与进行中会话列表适配器
-│   ├── HostEditActivity.kt    # 新增 / 编辑主机
-│   ├── SettingsActivity.kt    # 设置（语言 / 关于 / 开源声明）
-│   └── LicensesActivity.kt    # 开源软件许可全文
-└── util/                      # 工具类（Base64、WindowInsets、AppLanguage 等）
+├── MainActivity.kt          # 主机列表入口
+├── data/                    # Host 模型与加密存储 HostStore
+├── ssh/                     # 连接、主机密钥校验、指纹信息
+├── session/                 # 与界面解耦的终端会话及其进程内注册表
+├── terminal/                # 终端界面、鼠标上报
+├── ui/                      # 主机编辑、设置、开源许可证
+└── util/                    # 语言切换、Base64、WindowInsets
 ```
 
-开源软件声明全文放在 `app/src/main/assets/open_source_licenses.html`（英文）与
-`open_source_licenses-zh.html`（中文），由设置页进入查看。
+单元测试位于 `app/src/test/`，覆盖会话生命周期、SSH 接线、布局与字符串资源。
 
-## 依赖
+</details>
 
-- `androidx.core:core-ktx`
-- `androidx.appcompat:appcompat`
-- `androidx.recyclerview:recyclerview`
-- `androidx.constraintlayout:constraintlayout`
-- `androidx.lifecycle:lifecycle-runtime-ktx`
-- `androidx.security:security-crypto`
-- `com.google.android.material:material`
-- `com.github.mwiede:jsch`（SSH 协议实现）
-- `org.connectbot:termlib`（libvterm 终端模拟 + Compose 渲染，Apache-2.0）
-- `androidx.compose:compose-bom`（`ui` / `foundation` / `material3`）
+## 技术选型
 
-## 安全说明
+| 能力      | 实现                                                                                    | 许可           |
+| :------ | :------------------------------------------------------------------------------------ | :----------- |
+| SSH 传输  | [`com.github.mwiede:jsch`](https://github.com/mwiede/jsch)                            | BSD-3-Clause |
+| 终端模拟与渲染 | [`org.connectbot:termlib`](https://github.com/connectbot/termlib)（libvterm + Compose） | Apache-2.0   |
+| 加密存储    | `androidx.security:security-crypto`                                                   | Apache-2.0   |
+| 界面      | Jetpack Compose、Material Components、AppCompat                                         | Apache-2.0   |
 
-- 所有主机凭据仅保存在本机应用私有目录的加密存储中，不会上传到任何服务器。
-- 首次连接会显示服务器主机密钥指纹，请与服务器实际指纹核对后再信任。
-- 若提示“主机密钥已更改”，可能意味着服务器更换了密钥或存在中间人攻击，请谨慎处理。
-- 请勿将私钥、密码或签名文件提交到版本库（`.gitignore` 已排除常见签名文件与本地配置）。
+项目遵循「优先复用成熟开源实现」的原则：不自行实现 VT 解析、文本选区、缩放或输入法桥接，终端行为一律以上游库为准。开发约定见 [`AGENTS.md`](AGENTS.md)。
 
-## 自动构建与发布
+## 设计要点
 
-项目使用 GitHub Actions 完成持续集成与发布：
+- **会话与界面解耦** — 终端状态归 `TerminalSession`，界面只 attach 同一个 emulator，`Activity` 不持有第二份状态，因此会话可脱离界面存活。
+- **网格一致** — PTY 行列数与可视网格严格同步：Compose 上报的网格同时写入 emulator 并用于远端 `window-change`。
+- **线程模型** — 主线程只处理 UI；远端数据由 reader 线程写入 emulator，socket 写操作走单线程队列。
 
-- **CI**（`.github/workflows/ci.yml`）：推送或提交 Pull Request 到 `main` 时，自动运行单元测试、Lint 和 Debug 构建，并上传 APK 产物。
-- **Release**（`.github/workflows/release.yml`）：推送 `v*` 标签时自动构建 APK，并创建 GitHub Release（发布页）。未配置签名时发布会回退为 Debug 签名 APK，同样可以直接安装。
+## 安全模型
 
-发布新版本（先按语义化版本修改 `app/build.gradle.kts` 里的 `versionCode` 与 `versionName` 默认值）：
+- 凭据仅保存在本机应用私有目录的加密存储中，不上传任何服务器。
+- 首次连接展示服务器主机密钥指纹，需与服务器实际指纹核对后再信任；密钥变更时中止连接并提示可能的中间人攻击。
+- 仓库不包含私钥、密码或签名文件，`.gitignore` 已排除常见签名文件与本地配置；发布签名由 CI Secret 注入。
+
+## 持续集成与发布
+
+- **CI**（`.github/workflows/ci.yml`）：向 `main` 推送或提交 Pull Request 时执行 `testDebugUnitTest`、`lintDebug`、`assembleDebug`，并上传 APK 与失败报告。
+- **Release**（`.github/workflows/release.yml`）：推送 `v*` 标签或手动触发工作流，构建 APK 并创建 GitHub Release。
 
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.1 && git push origin v1.0.1
 ```
 
-发布页会自动生成更新说明，并附带与标签同名的 APK（如 `SimpleSSH-v1.0.1.apk`）。也可以在 Actions 页面手动触发 Release 工作流并填写标签名。
+版本名取自标签（`APP_VERSION_NAME`），`versionCode` 需在 `app/build.gradle.kts` 中手动递增。
 
-如需替换某个有问题的发布：先在仓库 Releases 页面删除对应的 Release，再删除标签并重新打标签，工作流会重新构建并创建发布页。
+<details>
 
-```bash
-git push --delete origin v1.0.1   # 只删标签；Release 需在网页上删除
-```
+<summary>展开查看签名 Secret 配置</summary>
 
-如需发布正式签名的 APK，在仓库 `Settings → Secrets and variables → Actions` 中添加以下 Secret：
+正式签名需在仓库 `Settings → Secrets and variables → Actions` 中配置：
 
-| Secret | 说明 |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | 签名密钥库的 Base64 内容，可用 `base64 -i release.jks \| tr -d '\n'` 生成 |
-| `ANDROID_KEYSTORE_PASSWORD` | 密钥库密码 |
-| `ANDROID_KEY_ALIAS` | 密钥别名 |
-| `ANDROID_KEY_PASSWORD` | 密钥密码 |
+| Secret                      | 说明                                        |
+| :-------------------------- | :---------------------------------------- |
+| `ANDROID_KEYSTORE_BASE64`   | 密钥库文件的 Base64，`base64 -w0 release.jks` 生成 |
+| `ANDROID_KEYSTORE_PASSWORD` | 密钥库密码                                     |
+| `ANDROID_KEY_ALIAS`         | 密钥别名                                      |
+| `ANDROID_KEY_PASSWORD`      | 密钥密码                                      |
+
+未配置签名时发布会回退为 Debug 签名 APK，同样可直接安装。
+
+</details>
 
 ## 更新日志
 
-### v1.0.1
-
-- **终端层改用 ConnectBot termlib**（`org.connectbot:termlib`，libvterm + Compose）：支持 256 色 / 真彩、宽字符与中日韩文字、备用屏幕（vim / htop 等）、选区与长按复制、双指缩放；替换原先自研的 VT 解析与渲染实现。
-- **会话脱离界面存活**：在终端界面按返回只会退出界面，SSH 会话继续在后台运行；主机列表显示「进行中」，点击即可回到原终端并保留输出。
-- **修复**：软键盘弹出 / 收起、旋转与分屏后，终端按新尺寸重排并将新网格同步给远端 PTY（`window-change`）；全屏程序中的点击可按鼠标上报转发。
-- **移除**：内置「本机终端」（在应用内运行 `/system/bin/sh`）。
-- **构建升级**：Gradle 9.9.3、AGP 9.1、Kotlin 2.4、`compileSdk 37`（minor 1）。
-
-### v1.0.0
-
-- 首个公开版本：主机管理、密码与私钥认证、加密存储、主机密钥校验、交互式终端与快捷按键、多语言界面与开源软件声明。
+见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 许可证
 
-本项目暂未声明开源许可证。
+本项目尚未声明开源许可证。第三方组件及其许可全文见应用内「设置 → 开源软件许可证」，或 `app/src/main/assets/open_source_licenses*.html`。
