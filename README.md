@@ -4,12 +4,14 @@ Android SSH 终端客户端，使用 Kotlin 编写，基于 JSch 实现 SSH 连�
 
 ## 功能特性
 
+- **内置本机终端**：主机列表内置「本机终端」入口，无需服务器即可运行 Android 自带的 `/system/bin/sh`（toybox）。
 - **主机管理**：添加、编辑、删除 SSH 主机，支持自定义名称、地址、端口与用户名。
 - **两种认证方式**：密码认证，或粘贴 / 从文件导入 OpenSSH / PEM 私钥（支持私钥口令）。
 - **安全的凭据存储**：主机信息与密码、私钥通过 `EncryptedSharedPreferences`（AES-256-GCM）加密保存在本机。
 - **主机密钥校验**：首次连接提示指纹，密钥变更时给出中间人攻击警告，并以 OpenSSH `known_hosts` 格式持久化。
 - **交互式终端**：内置 VT/ANSI 终端模拟器，支持颜色、光标定位与常见转义序列。
-- **快捷按键**：提供 Ctrl、Esc、Tab、方向键及 C-c / C-d 等常用组合键。
+- **快捷按键**：两排按键，提供 Esc、Tab、Ctrl / Alt 粘滞修饰键、方向键、Home / End、`|` `~` `/` `-` 常用符号、C-c 组合键与粘贴。
+- **本地命令行体验**：本机终端支持本地回显、退格、左右移动、历史命令、Tab 文件名补全、Ctrl+C 终止命令、Ctrl+D 结束输入与内置 `cd` / `pwd` / `export` 等命令。
 - **会话菜单**：复制全部输出、粘贴、清屏、调整字号、断开 / 重连。
 
 ## 环境要求
@@ -39,6 +41,8 @@ Android SSH 终端客户端，使用 Kotlin 编写，基于 JSch 实现 SSH 连�
 ```
 app/src/main/java/com/sshterm/
 ├── MainActivity.kt            # 主机列表入口
+├── local/
+│   └── LocalShellSession.kt   # 本机 Shell（/system/bin/sh + 行编辑）
 ├── data/
 │   ├── Host.kt                # 主机数据模型
 │   └── HostStore.kt           # 加密的主机与凭据存储
@@ -69,6 +73,22 @@ app/src/main/java/com/sshterm/
 - `androidx.security:security-crypto`
 - `com.google.android.material:material`
 - `com.github.mwiede:jsch`（SSH 协议实现）
+
+## 本机终端
+
+主机列表顶部的「本机终端」直接在当前手机上运行命令，不需要 SSH 服务器：
+
+```text
+ls -l            # toybox 命令
+cat notes.txt
+echo hello
+getprop ro.product.model
+```
+
+- 命令以应用自身 UID 运行，**没有 root 权限**
+- 只能访问应用可访问的目录（默认位于应用私有目录 `files/home`）
+- 支持 `cd`、`pwd`、`clear`、`history`、`export`、`unset`、`exit` 等内置命令
+- Tab 补全文件名，上下方向键翻历史，Ctrl+C 终止正在运行的命令
 
 ## 安全说明
 

@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
 
         store = HostStore(this)
         adapter = HostAdapter(
+            onLocal = { openLocalTerminal() },
             onConnect = { openTerminal(it) },
             onMenu = { host, anchor -> showHostMenu(host, anchor) }
         )
@@ -46,9 +47,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun reloadHosts() {
-        val hosts = store.load()
-        adapter.submit(hosts)
-        binding.emptyView.visibility = if (hosts.isEmpty()) View.VISIBLE else View.GONE
+        adapter.submit(store.load())
     }
 
     private fun openEditor(hostId: String?) {
@@ -56,6 +55,13 @@ class MainActivity : AppCompatActivity() {
             Intent(this, HostEditActivity::class.java).apply {
                 if (hostId != null) putExtra(HostEditActivity.EXTRA_HOST_ID, hostId)
             }
+        )
+    }
+
+    private fun openLocalTerminal() {
+        startActivity(
+            Intent(this, TerminalActivity::class.java)
+                .putExtra(TerminalActivity.EXTRA_LOCAL, true)
         )
     }
 

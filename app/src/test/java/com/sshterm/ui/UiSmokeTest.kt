@@ -1,7 +1,6 @@
 package com.sshterm.ui
 
 import android.content.Context
-import android.view.LayoutInflater
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
@@ -37,7 +36,8 @@ class UiSmokeTest {
     fun mainActivityStartsEmptyAndOpensEditor() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
-        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.emptyView).visibility)
+        val list = activity.findViewById<RecyclerView>(R.id.hostList)
+        assertEquals(1, list.adapter?.itemCount) // built-in local terminal entry
         activity.findViewById<View>(R.id.addButton).performClick()
 
         val started = shadowOf(activity).peekNextStartedActivity()
@@ -62,8 +62,7 @@ class UiSmokeTest {
 
         val main = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         val list = main.findViewById<RecyclerView>(R.id.hostList)
-        assertEquals(1, list.adapter?.itemCount)
-        assertEquals(View.GONE, main.findViewById<View>(R.id.emptyView).visibility)
+        assertEquals(2, list.adapter?.itemCount) // local terminal + saved host
     }
 
     @Test
@@ -77,7 +76,8 @@ class UiSmokeTest {
 
     @Test
     fun terminalLayoutInflates() {
-        val binding = ActivityTerminalBinding.inflate(LayoutInflater.from(context))
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val binding = ActivityTerminalBinding.inflate(activity.layoutInflater)
         assertNotNull(binding.terminalView)
         assertNotNull(binding.overlay)
         assertNotNull(binding.keyCtrl)

@@ -9,6 +9,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
 import android.view.KeyEvent
+import android.view.Menu
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
@@ -21,6 +22,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sshterm.R
 import com.sshterm.data.Host
 import com.sshterm.data.HostStore
+import com.sshterm.local.LocalShellSession
 import com.sshterm.databinding.ActivityTerminalBinding
 import com.sshterm.ssh.HostKeyInfo
 import com.sshterm.ssh.SshConfig
@@ -45,6 +47,9 @@ class TerminalActivity : AppCompatActivity() {
     private lateinit var host: Host
     private lateinit var emulator: TerminalEmulator
 
+    private var localMode = false
+    private var localSession: LocalShellSession? = null
+
     private val executor = Executors.newCachedThreadPool()
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -53,6 +58,7 @@ class TerminalActivity : AppCompatActivity() {
     private var sessionReady = false
 
     private var ctrlSticky = false
+    private var altSticky = false
     private var suppressInput = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,16 +76,28 @@ class TerminalActivity : AppCompatActivity() {
         controller.isAppearanceLightNavigationBars = false
 
         store = HostStore(this)
-        val hostId = intent.getStringExtra(EXTRA_HOST_ID)
-        val loaded = hostId?.let { store.find(it) }
-        if (loaded == null) {
-            Toast.makeText(this, R.string.connection_failed, Toast.LENGTH_SHORT).show()
-            finish()
-            return
+        localMode = intent.getBooleanExtra(EXTRA_LOCAL, false)
+        if (localMode) {
+            host = Host(
+                id = LOCAL_HOST_ID,
+                label = getString(R.string.local_terminal),
+                host = "",
+                username = ""
+            )
+            supportActionBar?.title = getString(R.string.local_terminal)
+            supportActionBar?.subtitle = getString(R.string.local_terminal_subtitle)
+        } else {
+            val hostId = intent.getStringExtra(EXTRA_HOST_ID)
+            val loaded = hostId?.let { store.find(it) }
+            if (loaded == null) {
+                Toast.makeText(this, R.string.connection_failed, Toast.LENGTH_SHORT).show()
+                finish()
+                return
+            }
+            host = loaded
+            supportActionBar?.title = host.displayName
+            supportActionBar?.subtitle = host.endpoint
         }
-        host = loaded
-        supportActionBar?.title = host.displayName
-        supportActionBar?.subtitle = host.endpoint
 
         emulator = TerminalEmulator()
         emulator.onReply = { reply -> sendRaw(reply) }
@@ -95,7 +113,9 @@ class TerminalActivity : AppCompatActivity() {
         binding.terminalView.emulator = emulator
         binding.terminalView.textSizeSp = getSharedPreferences(PREFS, MODE_PRIVATE)
             .getFloat(KEY_FONT_SIZE, DEFAULT_FONT_SIZE)
-        binding.terminalView.onResize = { cols, rows -> ssh?.resize(cols, rows) }
+        binding.terminalView.onResize = { cols, rows ->
+            if (!localMode) ssh?.resize(cols, rows)
+        }
         binding.terminalView.onTap = { showKeyboard() }
 
         setupInput()
@@ -103,12 +123,19 @@ class TerminalActivity : AppCompatActivity() {
         binding.retryButton.setOnClickListener { reconnect() }
         binding.hiddenInput.requestFocus()
 
+        if (localMode) {
+            binding.overlay.visibility = View.GONE
+            binding.progress.visibility = View.GONE
+        }
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = confirmExit()
         })
 
         // Wait for the first layout so the PTY is opened with the real size.
-        binding.terminalView.post { connect() }
+        binding.terminalView.post {
+            if (localMode) startLocalShell() else connect()
+        }
     }
 
     // -------------------------------------------------------------- input
@@ -128,21 +155,45 @@ class TerminalActivity : AppCompatActivity() {
             }
         })
         binding.hiddenInput.setOnEditorActionListener { _, _, _ ->
-            sendRaw("\r")
+            if (localMode) localSession?.submit() else sendRaw("\r")
             true
         }
     }
 
     private fun setupKeys() {
-        binding.keyEsc.setOnClickListener { sendRaw("\u001b") }
-        binding.keyTab.setOnClickListener { sendRaw("\t") }
+        binding.keyEsc.setOnClickListener {
+            if (localMode) localSession?.escape() else sendRaw("\u001b")
+        }
+        binding.keyTab.setOnClickListener {
+            if (localMode) localSession?.tab() else sendRaw("\t")
+        }
         binding.keyCtrl.setOnClickListener { setCtrlSticky(!ctrlSticky) }
-        binding.keyLeft.setOnClickListener { sendCursorKey("D") }
-        binding.keyUp.setOnClickListener { sendCursorKey("A") }
-        binding.keyDown.setOnClickListener { sendCursorKey("B") }
-        binding.keyRight.setOnClickListener { sendCursorKey("C") }
-        binding.keyCtrlC.setOnClickListener { sendRaw("\u0003") }
-        binding.keyCtrlD.setOnClickListener { sendRaw("\u0004") }
+        binding.keyAlt.setOnClickListener { setAltSticky(!altSticky) }
+        binding.keyLeft.setOnClickListener {
+            if (localMode) localSession?.moveLeft() else sendCursorKey("D")
+        }
+        binding.keyUp.setOnClickListener {
+            if (localMode) localSession?.historyUp() else sendCursorKey("A")
+        }
+        binding.keyDown.setOnClickListener {
+            if (localMode) localSession?.historyDown() else sendCursorKey("B")
+        }
+        binding.keyRight.setOnClickListener {
+            if (localMode) localSession?.moveRight() else sendCursorKey("C")
+        }
+        binding.keyCtrlC.setOnClickListener {
+            if (localMode) localSession?.interrupt() else sendRaw("\u0003")
+        }
+        binding.keyPipe.setOnClickListener { sendSymbolKey("|") }
+        binding.keyTilde.setOnClickListener { sendSymbolKey("~") }
+        binding.keySlash.setOnClickListener { sendSymbolKey("/") }
+        binding.keyMinus.setOnClickListener { sendSymbolKey("-") }
+        binding.keyHome.setOnClickListener {
+            if (localMode) localSession?.moveHome() else sendRaw("\u001b[H")
+        }
+        binding.keyEnd.setOnClickListener {
+            if (localMode) localSession?.moveEnd() else sendRaw("\u001b[F")
+        }
         binding.keyPaste.setOnClickListener { pasteFromClipboard() }
     }
 
@@ -155,20 +206,40 @@ class TerminalActivity : AppCompatActivity() {
         sendRaw(sequence)
     }
 
+    private fun sendSymbolKey(symbol: String) {
+        val payload = applyStickyModifiers(symbol)
+        if (localMode) localSession?.type(payload) else sendRaw(payload)
+    }
+
     private fun setCtrlSticky(enabled: Boolean) {
         ctrlSticky = enabled
         binding.keyCtrl.isSelected = enabled
     }
 
-    /** Text typed through the IME; newlines are normalised to Enter. */
-    private fun sendTypedText(text: String) {
-        if (text.isEmpty()) return
-        var payload = text.replace("\r\n", "\r").replace('\n', '\r')
+    private fun setAltSticky(enabled: Boolean) {
+        altSticky = enabled
+        binding.keyAlt.isSelected = enabled
+    }
+
+    /** Applies the sticky Ctrl/Alt modifiers to the next input and resets them. */
+    private fun applyStickyModifiers(text: String): String {
+        var payload = text
         if (ctrlSticky) {
             controlSequence(payload)?.let { payload = it }
             setCtrlSticky(false)
         }
-        sendRaw(payload)
+        if (altSticky) {
+            payload = "\u001b$payload"
+            setAltSticky(false)
+        }
+        return payload
+    }
+
+    /** Text typed through the IME; newlines are normalised to Enter. */
+    private fun sendTypedText(text: String) {
+        if (text.isEmpty()) return
+        val payload = applyStickyModifiers(text.replace("\r\n", "\r").replace('\n', '\r'))
+        if (localMode) localSession?.type(payload) else sendRaw(payload)
     }
 
     private fun controlSequence(text: String): String? {
@@ -193,47 +264,48 @@ class TerminalActivity : AppCompatActivity() {
         if (event.action != KeyEvent.ACTION_DOWN) return false
         return when (event.keyCode) {
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                sendRaw("\r")
+                if (localMode) localSession?.submit() else sendRaw("\r")
                 true
             }
             KeyEvent.KEYCODE_DEL -> {
-                sendRaw("\u007f")
+                if (localMode) localSession?.backspace() else sendRaw("\u007f")
                 true
             }
             KeyEvent.KEYCODE_FORWARD_DEL -> {
-                sendRaw("\u001b[3~")
+                if (localMode) localSession?.deleteForward() else sendRaw("\u001b[3~")
                 true
             }
             KeyEvent.KEYCODE_TAB -> {
-                sendRaw(if (event.isShiftPressed) "\u001b[Z" else "\t")
+                if (localMode) localSession?.tab()
+                else sendRaw(if (event.isShiftPressed) "\u001b[Z" else "\t")
                 true
             }
             KeyEvent.KEYCODE_ESCAPE -> {
-                sendRaw("\u001b")
+                if (localMode) localSession?.escape() else sendRaw("\u001b")
                 true
             }
             KeyEvent.KEYCODE_DPAD_UP -> {
-                sendCursorKey("A")
+                if (localMode) localSession?.historyUp() else sendCursorKey("A")
                 true
             }
             KeyEvent.KEYCODE_DPAD_DOWN -> {
-                sendCursorKey("B")
+                if (localMode) localSession?.historyDown() else sendCursorKey("B")
                 true
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> {
-                sendCursorKey("D")
+                if (localMode) localSession?.moveLeft() else sendCursorKey("D")
                 true
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                sendCursorKey("C")
+                if (localMode) localSession?.moveRight() else sendCursorKey("C")
                 true
             }
             KeyEvent.KEYCODE_MOVE_HOME -> {
-                sendRaw("\u001b[H")
+                if (localMode) localSession?.moveHome() else sendRaw("\u001b[H")
                 true
             }
             KeyEvent.KEYCODE_MOVE_END -> {
-                sendRaw("\u001b[F")
+                if (localMode) localSession?.moveEnd() else sendRaw("\u001b[F")
                 true
             }
             KeyEvent.KEYCODE_PAGE_UP -> {
@@ -250,9 +322,17 @@ class TerminalActivity : AppCompatActivity() {
                     if (unicode != 0) {
                         val sequence = controlSequence(unicode.toChar().toString())
                         if (sequence != null) {
-                            sendRaw(sequence)
+                            if (localMode) localSession?.type(sequence) else sendRaw(sequence)
                             return true
                         }
+                    }
+                }
+                if (event.isAltPressed) {
+                    val unicode = event.unicodeChar
+                    if (unicode != 0) {
+                        val sequence = "\u001b" + unicode.toChar()
+                        if (localMode) localSession?.type(sequence) else sendRaw(sequence)
+                        return true
                     }
                 }
                 false
@@ -274,7 +354,7 @@ class TerminalActivity : AppCompatActivity() {
     // -------------------------------------------------------------- session
 
     private fun connect() {
-        if (connecting) return
+        if (connecting || isFinishing || isDestroyed) return
         connecting = true
         sessionReady = false
 
@@ -317,6 +397,28 @@ class TerminalActivity : AppCompatActivity() {
                 mainHandler.post { onConnectFailed(t) }
             }
         }
+    }
+
+    private fun startLocalShell() {
+        if (isFinishing || isDestroyed) return
+        val homeDir = File(filesDir, "home").apply { mkdirs() }
+        localSession = LocalShellSession(
+            homeDir = homeDir,
+            tempDir = cacheDir,
+            emit = { bytes ->
+                mainHandler.post {
+                    if (isFinishing || isDestroyed) return@post
+                    emulator.feed(bytes)
+                    binding.terminalView.notifyDataChanged()
+                }
+            },
+            onExit = {
+                mainHandler.post { if (!isFinishing && !isDestroyed) finish() }
+            }
+        )
+        localSession?.start()
+        binding.terminalView.scrollToBottom()
+        binding.hiddenInput.postDelayed({ if (!isFinishing && !isDestroyed) showKeyboard() }, 150)
     }
 
     private fun onConnected() {
@@ -386,6 +488,7 @@ class TerminalActivity : AppCompatActivity() {
     }
 
     private fun disconnectSession() {
+        if (localMode) return
         val connection = ssh ?: return
         sessionReady = false
         binding.overlay.visibility = View.VISIBLE
@@ -396,6 +499,7 @@ class TerminalActivity : AppCompatActivity() {
     }
 
     private fun reconnect() {
+        if (localMode) return
         val old = ssh
         ssh = null
         connecting = false
@@ -446,6 +550,10 @@ class TerminalActivity : AppCompatActivity() {
     }
 
     private fun sendRaw(data: String) {
+        if (localMode) {
+            localSession?.type(data)
+            return
+        }
         val connection = ssh ?: return
         try {
             connection.write(data)
@@ -481,6 +589,10 @@ class TerminalActivity : AppCompatActivity() {
         val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }
             ?.getItemAt(0)?.coerceToText(this)?.toString()
         if (text.isNullOrEmpty()) return
+        if (localMode) {
+            localSession?.type(text)
+            return
+        }
         if (emulator.bracketedPaste) {
             sendRaw("\u001b[200~")
             sendRaw(text)
@@ -502,9 +614,15 @@ class TerminalActivity : AppCompatActivity() {
         Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
     }
 
-    override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.terminal_menu, menu)
         return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.action_reconnect)?.isVisible = !localMode
+        menu.findItem(R.id.action_disconnect)?.isVisible = !localMode
+        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
@@ -555,6 +673,10 @@ class TerminalActivity : AppCompatActivity() {
     }
 
     private fun confirmExit() {
+        if (localMode) {
+            finish()
+            return
+        }
         if (!sessionReady && !connecting) {
             finish()
             return
@@ -576,6 +698,8 @@ class TerminalActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        localSession?.close()
+        localSession = null
         hideKeyboard()
         val connection = ssh
         ssh = null
@@ -585,6 +709,8 @@ class TerminalActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_HOST_ID = "extra_host_id"
+        const val EXTRA_LOCAL = "extra_local"
+        private const val LOCAL_HOST_ID = "__local__"
         private const val TAG = "TerminalActivity"
         private const val KNOWN_HOSTS = "known_hosts"
         private const val PREFS = "terminal_prefs"

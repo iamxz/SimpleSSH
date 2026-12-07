@@ -3,8 +3,9 @@
     <string name="app_name">SSH 终端</string>
 
     <string name="hosts_title">SSH 主机</string>
-    <string name="empty_hosts_title">还没有主机</string>
-    <string name="empty_hosts_hint">点击右下角的 + 添加一台 Linux 服务器</string>
+    <string name="local_terminal">本机终端</string>
+    <string name="local_terminal_subtitle">本地 Shell</string>
+    <string name="local_terminal_details">本地 Shell · 无需服务器</string>
     <string name="add_host">添加主机</string>
     <string name="edit_host">编辑主机</string>
     <string name="more_options">更多选项</string>
@@ -65,11 +66,17 @@
     <string name="host_key_changed_message">警告：%1$s 的主机密钥已更改。\n\n密钥类型：%2$s\n新指纹：%3$s\n\n这可能是中间人攻击，只有在确认服务器确实更换了密钥后才应继续。</string>
     <string name="trust_and_continue">信任并继续</string>
 
-    <string name="ctrl">控制</string>
+    <string name="ctrl">Ctrl</string>
+    <string name="alt">Alt</string>
     <string name="esc">Esc</string>
     <string name="tab">Tab</string>
     <string name="key_ctrl_c">C-c</string>
-    <string name="key_ctrl_d">C-d</string>
+    <string name="key_pipe" translatable="false">|</string>
+    <string name="key_tilde" translatable="false">~</string>
+    <string name="key_slash" translatable="false">/</string>
+    <string name="key_minus" translatable="false">-</string>
+    <string name="key_home" translatable="false">HOME</string>
+    <string name="key_end" translatable="false">END</string>
     <string name="arrow_up">↑</string>
     <string name="arrow_down">↓</string>
     <string name="arrow_left">←</string>

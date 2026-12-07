@@ -18,16 +18,19 @@
         <item name="android:minHeight">40dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingStart">12dp</item>
-        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
         <item name="android:textColor">@color/key_text</item>
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">monospace</item>
-        <item name="cornerRadius">8dp</item>
+        <item name="backgroundTint">@color/key_bg</item>
+        <item name="strokeColor">@color/key_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">10dp</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
 
-    <style name="Widget.SshTerm.Key.Ctrl">
+    <style name="Widget.SshTerm.Key.Toggle">
         <item name="android:textColor">@color/key_ctrl_text</item>
         <item name="backgroundTint">@color/key_toggle_bg</item>
     </style>

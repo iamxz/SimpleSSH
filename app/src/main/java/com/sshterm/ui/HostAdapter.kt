@@ -10,6 +10,7 @@ import com.sshterm.data.HostAuth
 import com.sshterm.databinding.ItemHostBinding
 
 class HostAdapter(
+    private val onLocal: () -> Unit,
     private val onConnect: (Host) -> Unit,
     private val onMenu: (Host, View) -> Unit
 ) : RecyclerView.Adapter<HostAdapter.ViewHolder>() {
@@ -29,11 +30,22 @@ class HostAdapter(
         return ViewHolder(binding)
     }
 
-    override fun getItemCount(): Int = hosts.size
+    override fun getItemCount(): Int = hosts.size + 1
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val host = hosts[position]
         val context = holder.itemView.context
+        if (position == 0) {
+            holder.binding.avatar.text = context.getString(R.string.avatar_prompt)
+            holder.binding.hostName.text = context.getString(R.string.local_terminal)
+            holder.binding.hostDetails.text = context.getString(R.string.local_terminal_details)
+            holder.binding.itemMenu.visibility = View.GONE
+            holder.itemView.setOnClickListener { onLocal() }
+            holder.itemView.setOnLongClickListener(null)
+            return
+        }
+
+        val host = hosts[position - 1]
+        holder.binding.itemMenu.visibility = View.VISIBLE
         holder.binding.hostName.text = host.displayName
         val authLabel = context.getString(
             if (host.auth == HostAuth.KEY) R.string.auth_key else R.string.auth_password

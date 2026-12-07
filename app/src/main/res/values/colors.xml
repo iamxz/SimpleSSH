@@ -14,7 +14,9 @@
     <color name="terminal_fg">#CCCCCC</color>
     <color name="terminal_cursor">#CCCCCC</color>
     <color name="keybar_bg">#161A1F</color>
-    <color name="key_text">#C9D1D9</color>
+    <color name="key_bg">#1E2031</color>
+    <color name="key_stroke">#2F3446</color>
+    <color name="key_text">#E6E8F5</color>
     <color name="key_active">#4DB6AC</color>
     <color name="key_active_bg">#1F4DB6AC</color>
     <color name="overlay_bg">#F20C0C0C</color>

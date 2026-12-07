@@ -79,90 +79,151 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:paddingStart="6dp"
             android:paddingTop="4dp"
             android:paddingEnd="6dp"
             android:paddingBottom="4dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyEsc"
-                style="@style/Widget.SshTerm.Key"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="2dp"
-                android:text="@string/esc" />
+                android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyTab"
-                style="@style/Widget.SshTerm.Key"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="2dp"
-                android:text="@string/tab" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyEsc"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/esc" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyCtrl"
-                style="@style/Widget.SshTerm.Key.Ctrl"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="2dp"
-                android:text="@string/ctrl" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyTab"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/tab" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyLeft"
-                style="@style/Widget.SshTerm.Key"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="2dp"
-                android:text="@string/arrow_left" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyCtrl"
+                    style="@style/Widget.SshTerm.Key.Toggle"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/ctrl" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyUp"
-                style="@style/Widget.SshTerm.Key"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="2dp"
-                android:text="@string/arrow_up" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyAlt"
+                    style="@style/Widget.SshTerm.Key.Toggle"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/alt" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyDown"
-                style="@style/Widget.SshTerm.Key"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="2dp"
-                android:text="@string/arrow_down" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyUp"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/arrow_up" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyRight"
-                style="@style/Widget.SshTerm.Key"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="2dp"
-                android:text="@string/arrow_right" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyDown"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/arrow_down" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyCtrlC"
-                style="@style/Widget.SshTerm.Key"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="2dp"
-                android:text="@string/key_ctrl_c" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyLeft"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/arrow_left" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyCtrlD"
-                style="@style/Widget.SshTerm.Key"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="2dp"
-                android:text="@string/key_ctrl_d" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyRight"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:text="@string/arrow_right" />
+            </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/keyPaste"
-                style="@style/Widget.SshTerm.Key"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/paste" />
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyPipe"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/key_pipe" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyTilde"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/key_tilde" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keySlash"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/key_slash" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyMinus"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/key_minus" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyCtrlC"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/key_ctrl_c" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyHome"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/key_home" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyEnd"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="@string/key_end" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/keyPaste"
+                    style="@style/Widget.SshTerm.Key"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:minWidth="48dp"
+                    android:text="@string/paste" />
+            </LinearLayout>
         </LinearLayout>
     </HorizontalScrollView>
 
@@ -174,7 +235,7 @@
         android:background="@null"
         android:importantForAutofill="no"
         android:imeOptions="flagNoExtractUi|flagNoFullscreen|flagNoPersonalizedLearning"
-        android:inputType="textVisiblePassword|textNoSuggestions"
+        android:inputType="textNoSuggestions"
         android:maxLines="1"
         android:textCursorDrawable="@null" />
 </LinearLayout>
