@@ -12,7 +12,11 @@ import kotlin.math.max
  */
 fun View.applySystemBarAndImeInsets() {
     fun apply(view: View, insets: WindowInsetsCompat) {
-        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+        // The cutout is not part of systemBars(); without it a landscape
+        // camera hole covers the leftmost terminal columns.
+        val bars = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
         val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
         val bottom = max(bars.bottom, ime.bottom)
         view.setPadding(bars.left, bars.top, bars.right, bottom)
