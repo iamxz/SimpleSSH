@@ -57,14 +57,12 @@ jobs:
             export ANDROID_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
             export ANDROID_KEY_ALIAS="$KEY_ALIAS"
             export ANDROID_KEY_PASSWORD="$KEY_PASSWORD"
-            ./gradlew assembleRelease --stacktrace
-            APK_PATH="$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)"
           else
-            echo "::warning::Signing secrets are not configured, publishing a debug APK instead."
-            ./gradlew assembleDebug --stacktrace
-            APK_PATH="$(find app/build/outputs/apk/debug -name '*.apk' | head -n 1)"
+            echo "::warning::Signing secrets are not configured, the release APK will be signed with the debug certificate."
           fi
 
+          ./gradlew assembleRelease --stacktrace
+          APK_PATH="$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)"
           test -n "$APK_PATH"
           cp "$APK_PATH" "SimpleSSH-${TAG}.apk"
           echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"

@@ -15,8 +15,8 @@ android {
         applicationId = "com.iamxz.simplessh"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = System.getenv("APP_VERSION_NAME") ?: "1.0.2"
+        versionCode = 4
+        versionName = System.getenv("APP_VERSION_NAME") ?: "1.0.3"
     }
 
     signingConfigs {
@@ -32,13 +32,20 @@ android {
 
     buildTypes {
         release {
+            // CI can still produce an installable APK without the signing
+            // secrets; configure them to replace the debug certificate.
             signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            ndk {
+                // termlib ships native libs for four ABIs; release targets phones.
+                abiFilters += "arm64-v8a"
+            }
         }
     }
 

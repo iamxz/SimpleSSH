@@ -112,7 +112,7 @@ app/src/main/java/com/iamxz/simplessh/
 - **Release**（`.github/workflows/release.yml`）：推送 `v*` 标签或手动触发工作流，构建 APK 并创建 GitHub Release。
 
 ```bash
-git tag v1.0.2 && git push origin v1.0.2
+git tag v1.0.3 && git push origin v1.0.3
 ```
 
 版本名取自标签（`APP_VERSION_NAME`），`versionCode` 需在 `app/build.gradle.kts` 中手动递增。
@@ -130,7 +130,8 @@ git tag v1.0.2 && git push origin v1.0.2
 | `ANDROID_KEY_ALIAS`         | 密钥别名                                      |
 | `ANDROID_KEY_PASSWORD`      | 密钥密码                                      |
 
-未配置签名时发布会回退为 Debug 签名 APK，同样可直接安装。
+未配置签名时，CI 会用 debug 证书签名经过 R8 收缩的 release 包，同样可直接安装。
+发布 APK 仅包含 `arm64-v8a`，体积约 7.3MB；debug 构建仍保留全部 ABI 以便在模拟器上调试。
 
 </details>
 

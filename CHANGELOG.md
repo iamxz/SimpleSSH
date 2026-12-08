@@ -2,6 +2,13 @@
 
 本文件记录用户可见的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.3]
+
+### 变更
+
+- 发布 APK 仅保留 `arm64-v8a`，包体积从约 31MB 降至约 7.3MB。
+- 未配置签名 Secret 时，CI 改为用 debug 证书签名经过 R8 收缩的 release 包，不再回退发布未压缩的 debug 包。
+
 ## [1.0.2]
 
 ### 新增
