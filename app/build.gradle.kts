@@ -15,8 +15,8 @@ android {
         applicationId = "com.iamxz.simplessh"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
-        versionName = System.getenv("APP_VERSION_NAME") ?: "1.0.3"
+        versionCode = 5
+        versionName = System.getenv("APP_VERSION_NAME") ?: "1.0.4"
     }
 
     signingConfigs {
@@ -31,6 +31,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // TEMPORARY (local verification only): install side by side with the CI build.
+            applicationIdSuffix = ".dev"
+        }
         release {
             // CI can still produce an installable APK without the signing
             // secrets; configure them to replace the debug certificate.

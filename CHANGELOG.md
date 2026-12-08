@@ -2,6 +2,12 @@
 
 本文件记录用户可见的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.4]
+
+### 变更
+
+- 发布 APK 改用正式签名证书（此前为 debug 证书），已安装 1.0.1–1.0.3 的用户需卸载后重装一次，此后可正常覆盖升级。
+
 ## [1.0.3]
 
 ### 变更
