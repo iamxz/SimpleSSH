@@ -112,7 +112,7 @@ app/src/main/java/com/iamxz/simplessh/
 - **Release**（`.github/workflows/release.yml`）：推送 `v*` 标签或手动触发工作流，构建 APK 并创建 GitHub Release。
 
 ```bash
-git tag v1.0.1 && git push origin v1.0.1
+git tag v1.0.2 && git push origin v1.0.2
 ```
 
 版本名取自标签（`APP_VERSION_NAME`），`versionCode` 需在 `app/build.gradle.kts` 中手动递增。

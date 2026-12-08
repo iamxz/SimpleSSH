@@ -110,4 +110,10 @@
     <string name="licenses_title">开源软件声明</string>
     <string name="licenses_load_failed">无法加载开源许可信息。</string>
     <string name="ok">确定</string>
+
+    <string name="notification_channel_name">活动会话</string>
+    <plurals name="notification_active_sessions">
+        <item quantity="other">%1$d 个活动会话</item>
+    </plurals>
+    <string name="notification_disconnect_all">全部断开</string>
 </resources>

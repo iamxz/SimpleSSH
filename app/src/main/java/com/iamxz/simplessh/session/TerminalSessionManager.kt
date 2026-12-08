@@ -29,6 +29,10 @@ object TerminalSessionManager {
     private val listeners = CopyOnWriteArrayList<Listener>()
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    /** Kept so the keep-alive service can be stopped when the last session ends. */
+    @Volatile
+    private var appContext: Context? = null
+
     /** Set by the visible terminal screen; host-key prompts cannot be shown without it. */
     @Volatile
     var hostKeyPrompter: HostKeyPrompter? = null
@@ -66,19 +70,22 @@ object TerminalSessionManager {
         synchronized(lock) { sessions[id]?.isActive == true }
 
     fun openHost(context: Context, host: Host): TerminalSession {
-        synchronized(lock) {
-            sessions[host.id]?.takeIf { it.isActive }?.let { return it }
+        appContext = context.applicationContext
+        val session = synchronized(lock) {
+            sessions[host.id]?.takeIf { it.isActive }?.let { return@synchronized it }
             sessions.remove(host.id)?.close()
-            val session = TerminalSession(
+            TerminalSession(
                 appContext = context.applicationContext,
                 id = host.id,
                 host = host,
                 onInactive = ::onInactive
-            )
-            sessions[host.id] = session
-            notifyChanged()
-            return session
+            ).also { sessions[host.id] = it }
         }
+        notifyChanged()
+        // Always started from a visible screen: Android forbids starting a
+        // foreground service from the background.
+        SshForegroundService.start(context.applicationContext)
+        return session
     }
 
     fun addListener(listener: Listener) {
@@ -96,6 +103,7 @@ object TerminalSessionManager {
         }
         snapshot.forEach { it.close() }
         notifyChanged()
+        stopKeepAliveServiceIfIdle()
     }
 
     private fun onInactive(session: TerminalSession) {
@@ -105,6 +113,15 @@ object TerminalSessionManager {
         notifyChanged()
         // Nobody is showing this session any more: release its threads.
         if (!session.hasListeners) session.close()
+        stopKeepAliveServiceIfIdle()
+    }
+
+    /** The keep-alive service only makes sense while a session is registered. */
+    private fun stopKeepAliveServiceIfIdle() {
+        val context = appContext ?: return
+        if (synchronized(lock) { sessions.isEmpty() }) {
+            SshForegroundService.stop(context)
+        }
     }
 
     private fun notifyChanged() {

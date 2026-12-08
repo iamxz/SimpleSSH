@@ -2,6 +2,8 @@ package com.iamxz.simplessh.ssh
 
 import com.iamxz.simplessh.data.HostAuth
 import com.iamxz.simplessh.util.Base64Codec
+import org.apache.sshd.common.channel.RequestHandler
+import org.apache.sshd.common.session.ConnectionService
 import org.apache.sshd.server.SshServer
 import org.apache.sshd.server.auth.password.PasswordAuthenticator
 import org.apache.sshd.server.keyprovider.SimpleGeneratorHostKeyProvider
@@ -143,6 +145,34 @@ class SshConnectionTest {
             "unexpected message: ${error.message}",
             error.message.orEmpty().contains("Auth", ignoreCase = true)
         )
+    }
+
+    @Test
+    fun sendsKeepAliveWhileTheShellSitsIdle() {
+        val keepAlives = AtomicInteger(0)
+        server.globalRequestHandlers = listOf(
+            RequestHandler<ConnectionService> { _, requestType, _, _ ->
+                if (requestType == "keepalive@jcraft.com") keepAlives.incrementAndGet()
+                RequestHandler.Result.ReplyFailure
+            }
+        )
+
+        val connection = newConnection(AtomicInteger(0)) { true }
+        try {
+            connection.connect(timeoutMs = 8000, keepAliveIntervalMs = 500)
+            connection.openShell(cols = 80, rows = 24)
+
+            val deadline = System.currentTimeMillis() + 5000
+            while (System.currentTimeMillis() < deadline && keepAlives.get() == 0) {
+                Thread.sleep(50)
+            }
+            assertTrue(
+                "the server received no keepalive while the shell sat idle",
+                keepAlives.get() > 0
+            )
+        } finally {
+            connection.close()
+        }
     }
 
     @Test

@@ -48,7 +48,7 @@ class SshConnection(
 
     private val writeLock = Any()
 
-    fun connect(timeoutMs: Int = 20000) {
+    fun connect(timeoutMs: Int = 20000, keepAliveIntervalMs: Int = KEEP_ALIVE_INTERVAL_MS) {
         if (config.auth == HostAuth.KEY) {
             require(config.privateKey.contains("PRIVATE KEY")) {
                 "Unsupported private key format; use an OpenSSH or PEM key"
@@ -77,9 +77,10 @@ class SshConnection(
             "ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521," +
                 "rsa-sha2-512,rsa-sha2-256,ssh-rsa"
         )
-        newSession.setConfig("ServerAliveInterval", "20")
-        newSession.setConfig("ServerAliveCountMax", "3")
-        newSession.setConfig("ConnectTimeout", timeoutMs.toString())
+        // JSch only reads ServerAliveInterval / ConnectTimeout from its config
+        // while constructing the Session, so these have to go through the setters.
+        newSession.setServerAliveInterval(keepAliveIntervalMs)
+        newSession.setServerAliveCountMax(KEEP_ALIVE_COUNT_MAX)
         newSession.connect(timeoutMs)
         session = newSession
         isConnected = true
@@ -153,5 +154,11 @@ class SshConnection(
         override fun promptPassphrase(message: String?): Boolean = passphrase.isNotEmpty()
         override fun promptYesNo(message: String?): Boolean = false
         override fun showMessage(message: String?) = Unit
+    }
+
+    companion object {
+        /** Idle connections are probed this often; three missed replies end them. */
+        private const val KEEP_ALIVE_INTERVAL_MS = 20_000
+        private const val KEEP_ALIVE_COUNT_MAX = 3
     }
 }

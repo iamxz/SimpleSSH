@@ -2,6 +2,17 @@
 
 本文件记录用户可见的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.2]
+
+### 新增
+
+- 会话保活前台服务：SSH 会话在应用退到后台或息屏后保持在线，常驻通知显示活动会话数，并提供「全部断开」操作。
+- SSH 心跳探测：空闲连接每 20 秒发送一次 keep-alive，连续 3 次无响应判定断线。
+
+### 修复
+
+- JSch 的 `ServerAliveInterval` / `ConnectTimeout` 原先通过 `setConfig` 设置，库在构造 `Session` 时已读取完毕而实际未生效，改为调用对应 setter。
+
 ## [1.0.1]
 
 ### 变更
