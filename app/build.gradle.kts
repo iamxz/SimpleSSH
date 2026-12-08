@@ -31,10 +31,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            // TEMPORARY (local verification only): install side by side with the CI build.
-            applicationIdSuffix = ".dev"
-        }
         release {
             // CI can still produce an installable APK without the signing
             // secrets; configure them to replace the debug certificate.
